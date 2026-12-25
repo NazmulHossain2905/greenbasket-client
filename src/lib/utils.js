@@ -1,0 +1,71 @@
+// Shared helpers for the frontend
+
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
+
+// fetch wrapper with credentials (httpOnly cookie) and consistent error handling
+export async function api(path, { method = 'GET', body, formData, signal } = {}) {
+  const headers = {};
+  let payload;
+  if (formData) {
+    payload = formData; // browser sets multipart headers automatically
+  } else if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    payload = JSON.stringify(body);
+  }
+
+  const res = await fetch(`${API_URL}${path}`, {
+    method,
+    headers,
+    body: payload,
+    credentials: 'include',
+    signal,
+  });
+
+  let data = null;
+  try {
+    data = await res.json();
+  } catch {
+    data = null;
+  }
+
+  if (!res.ok || (data && data.success === false)) {
+    const err = new Error(data?.message || `Request failed (${res.status})`);
+    err.status = res.status;
+    err.errors = data?.errors || null;
+    throw err;
+  }
+  return data;
+}
+
+export const formatBDT = (n) =>
+  `৳${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+
+export const formatDate = (d) =>
+  new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+
+export const formatDateTime = (d) =>
+  new Date(d).toLocaleString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
+export const ORDER_STATUS_LABEL = {
+  pending: 'Pending',
+  confirmed: 'Confirmed',
+  ready: 'Ready for Delivery',
+  'out-for-delivery': 'Out for Delivery',
+  delivered: 'Delivered',
+  cancelled: 'Cancelled',
+};
+
+export const ORDER_STATUS_STYLE = {
+  pending: 'bg-amber-100 text-amber-700',
+  confirmed: 'bg-blue-100 text-blue-700',
+  ready: 'bg-indigo-100 text-indigo-700',
+  'out-for-delivery': 'bg-purple-100 text-purple-700',
+  delivered: 'bg-green-100 text-green-700',
+  cancelled: 'bg-red-100 text-red-700',
+};
