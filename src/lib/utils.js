@@ -1,8 +1,15 @@
 // Shared helpers for the frontend
 
+import { getClientToken } from '@/lib/getClientToken';
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
-// fetch wrapper with credentials (httpOnly cookie) and consistent error handling
+// Public catalogue endpoints do not need a token lookup for guests.
+const PUBLIC_PREFIXES = ['/api/products', '/api/categories', '/api/stores'];
+const isPublic = (path) => PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}?`));
+
+// fetch wrapper: sends the short-lived BetterAuth JWT as Authorization: Bearer
+// so Express can verify it via JWKS (no long-lived token in localStorage).
 export async function api(path, { method = 'GET', body, formData, signal } = {}) {
   const headers = {};
   let payload;
@@ -11,6 +18,11 @@ export async function api(path, { method = 'GET', body, formData, signal } = {})
   } else if (body !== undefined) {
     headers['Content-Type'] = 'application/json';
     payload = JSON.stringify(body);
+  }
+
+  if (!isPublic(path)) {
+    const authorization = await getClientToken();
+    if (authorization) headers.Authorization = authorization;
   }
 
   const res = await fetch(`${API_URL}${path}`, {

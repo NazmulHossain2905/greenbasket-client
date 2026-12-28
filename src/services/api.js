@@ -2,16 +2,7 @@
 
 import { api } from '@/lib/utils';
 
-// ---------- Auth ----------
-export const authAPI = {
-  register: (body) => api('/api/auth/register', { method: 'POST', body }),
-  login: (body) => api('/api/auth/login', { method: 'POST', body }),
-  googleLogin: (idToken) => api('/api/auth/google', { method: 'POST', body: { idToken } }),
-  logout: () => api('/api/auth/logout', { method: 'POST' }),
-  me: () => api('/api/auth/me'),
-  forgotPassword: (email) => api('/api/auth/forgot-password', { method: 'POST', body: { email } }),
-  resetPassword: (body) => api('/api/auth/reset-password', { method: 'POST', body }),
-};
+// Authentication is handled by BetterAuth via @/lib/auth-client (/api/auth/*).
 
 // ---------- Profile / dashboards ----------
 export const userAPI = {
