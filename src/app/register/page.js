@@ -156,7 +156,7 @@ export default function RegisterPage() {
               </button>
             </div>
             {form.role === 'storeManager' && (
-              <p className="mt-2 text-xs text-gray-400">A new store will be created and assigned to you automatically.</p>
+              <p className="mt-2 text-xs text-gray-400">Your account stays pending until an admin approves it and assigns a store.</p>
             )}
           </div>
 

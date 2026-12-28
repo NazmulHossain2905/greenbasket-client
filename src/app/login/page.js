@@ -10,7 +10,6 @@ import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 import { LogIn, Eye, EyeOff } from 'lucide-react';
 import GoogleLoginButton from '@/components/shared/GoogleLoginButton';
-import { API_URL } from '@/lib/utils';
 
 function LoginForm() {
   const { login, user, loading: authLoading } = useAuth();

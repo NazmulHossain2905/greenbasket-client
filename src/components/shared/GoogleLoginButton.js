@@ -5,7 +5,6 @@
 
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { API_URL } from '@/lib/utils';
 import { toast } from 'sonner';
 
 export default function GoogleLoginButton({ onSuccess, label = 'Continue with Google' }) {
