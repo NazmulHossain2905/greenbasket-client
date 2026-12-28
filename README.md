@@ -58,7 +58,6 @@ The app starts on `http://localhost:3000`. The backend server must be running (s
 | Variable | Description |
 | --- | --- |
 | `NEXT_PUBLIC_API_URL` | Backend API base URL, e.g. `http://localhost:5000` |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth Client ID (used by GIS for ID-token sign-in) |
 | `BETTER_AUTH_SECRET` | Server-only BetterAuth signing/encryption secret (generate with `openssl rand -base64 32`) |
 | `BETTER_AUTH_URL` | Public client origin, e.g. `http://localhost:3000` |
 | `MONGODB_URI`, `DB_NAME` | MongoDB connection shared with the Express backend |
@@ -79,12 +78,15 @@ npm run lint    # ESLint
 
 ## Google Sign-In Setup
 
+Google sign-in is handled by BetterAuth inside this Next.js app. The Express backend has no Google OAuth code.
+
 1. Google Cloud Console → APIs & Services → Credentials → Create OAuth Client ID (Web application).
-2. Add your frontend URL (e.g. `http://localhost:3000` and your Vercel URL) to **Authorized JavaScript origins**.
-3. Copy the Client ID into `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_ID`, and the Client Secret into `GOOGLE_CLIENT_SECRET` (all in `greenbasket-client/.env.local` for BetterAuth).
+2. Add `http://localhost:3000` (and your deployed URL) to **Authorized JavaScript origins**.
+3. Add `http://localhost:3000/api/auth/callback/google` (and the deployed equivalent) to **Authorized redirect URIs**.
+4. Copy the Client ID into `GOOGLE_CLIENT_ID` and the Client Secret into `GOOGLE_CLIENT_SECRET` in `greenbasket-client/.env.local`. Both are server-only variables — never prefix them with `NEXT_PUBLIC_`.
 
 ## Deployment (Vercel)
 
 1. Push this repository to GitHub and import it on Vercel.
-2. Set `NEXT_PUBLIC_API_URL` (your deployed backend URL), `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (deployed client URL), `MONGODB_URI`, `DB_NAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`.
+2. Set `NEXT_PUBLIC_API_URL` (your deployed backend URL), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (deployed client URL), `MONGODB_URI`, `DB_NAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`.
 3. Deploy. All routes work on direct reload; logged-in sessions persist via the httpOnly cookie.

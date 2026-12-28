@@ -1,105 +1,52 @@
 'use client';
 
-// Google Social Login button. Uses Google Identity Services (GIS) script with
-// the public OAuth client ID; the returned ID token is verified by the backend.
+// Google sign-in is handled entirely by BetterAuth on the Next.js client
+// (/api/auth/*). This button starts BetterAuth's OAuth redirect flow; no
+// Google ID token, client ID or secret is handled by this component or sent
+// to the Express API.
 
-import { useEffect, useRef, useState, useCallback } from 'react';
-import { useAuth } from '@/context/AuthContext';
+import { useState } from 'react';
 import { toast } from 'sonner';
+import { useAuth } from '@/context/AuthContext';
 
-export default function GoogleLoginButton({ onSuccess, label = 'Continue with Google' }: { onSuccess?: (user: any) => void; label?: string }) {
+export default function GoogleLoginButton({
+  label = 'Continue with Google',
+  callbackURL = '/dashboard/customer',
+}: {
+  label?: string;
+  callbackURL?: string;
+}) {
   const { loginWithGoogle } = useAuth();
-  // if the GIS script is already on the page (e.g. another instance loaded
-  // it), start ready; the rendered markup does not depend on this flag, so
-  // the server/client initial values cannot cause a hydration mismatch
-  const [scriptReady, setScriptReady] = useState(
-    () => typeof window !== 'undefined' && !!(window as any).google?.accounts?.id
-  );
   const [loading, setLoading] = useState(false);
-  const btnRef = useRef(null);
-  const clientRef = useRef(null);
-  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
-  // callback stored in a ref so the GIS client always sees the latest version
-  const handleCredential = useCallback(
-    async (response) => {
-      setLoading(true);
-      try {
-        const user = await loginWithGoogle(response.credential);
-        toast.success(`Welcome, ${user.name}!`);
-        onSuccess?.(user);
-      } catch (err) {
-        toast.error(err.message || 'Google sign-in failed');
-      } finally {
-        setLoading(false);
-      }
-    },
-    [loginWithGoogle, onSuccess]
-  );
-  const cbRef = useRef(handleCredential);
-  useEffect(() => {
-    cbRef.current = handleCredential;
-  }, [handleCredential]);
-
-  // load GIS script once
-  useEffect(() => {
-    if (!clientId || clientId.startsWith('placeholder')) return;
-    if ((window as any).google?.accounts?.id) return;
-    const s = document.createElement('script');
-    s.src = 'https://accounts.google.com/gsi/client';
-    s.async = true;
-    s.defer = true;
-    s.onload = () => setScriptReady(true);
-    s.onerror = () => toast.error('Could not load Google Sign-In. Check your connection.');
-    document.head.appendChild(s);
-  }, [clientId]);
-
-  // initialize the GIS button
-  useEffect(() => {
-    if (!scriptReady || !btnRef.current || clientRef.current) return;
+  const handleClick = async () => {
+    setLoading(true);
     try {
-      clientRef.current = (window as any).google.accounts.id.initialize({
-        client_id: clientId,
-        callback: (resp) => cbRef.current(resp),
-        ux_mode: 'popup',
-      });
-      (window as any).google.accounts.id.renderButton(btnRef.current, {
-        theme: 'outline',
-        size: 'large',
-        shape: 'pill',
-        text: 'continue_with',
-        width: 320,
-      });
-    } catch {
-      // GIS failed to initialize; manual fallback message is rendered below
+      // BetterAuth redirects the browser to Google and back to callbackURL.
+      await loginWithGoogle(callbackURL);
+    } catch (err: any) {
+      toast.error(err?.message || 'Google sign-in failed');
+      setLoading(false);
     }
-  }, [scriptReady, clientId]);
-
-  const notConfigured = !clientId || clientId.startsWith('placeholder');
+  };
 
   return (
     <div className="flex w-full flex-col items-center gap-2">
-      {loading && (
-        <p className="flex items-center gap-2 text-xs text-gray-500">
-          <span className="h-3 w-3 animate-spin rounded-full border-2 border-brand border-t-transparent" />
-          Signing in with Google...
-        </p>
-      )}
-      {notConfigured ? (
-        <button
-          type="button"
-          onClick={() =>
-            toast.info('Google login is not configured yet. Add NEXT_PUBLIC_GOOGLE_CLIENT_ID (see README).')
-          }
-          className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50"
-        >
-          <GoogleIcon /> {label}
-        </button>
-      ) : (
-        <div ref={btnRef} className="flex w-full justify-center" />
-      )}
+      <button
+        type="button"
+        onClick={handleClick}
+        disabled={loading}
+        className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-200 bg-white px-5 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-60"
+      >
+        {loading ? (
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-brand border-t-transparent" />
+        ) : (
+          <GoogleIcon />
+        )}
+        {loading ? 'Connecting to Google...' : label}
+      </button>
       <p className="text-[11px] leading-4 text-gray-400">
-        Google login needs a Google OAuth Client ID — see the README setup section.
+        Google login requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET to be configured in the client environment.
       </p>
     </div>
   );

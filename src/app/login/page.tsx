@@ -16,6 +16,8 @@ function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get('redirect'); // intended route (e.g. product details)
+  // Only allow same-app paths as an OAuth callback (no open redirects).
+  const safeRedirect = redirect?.startsWith('/') && !redirect.startsWith('//') ? redirect : null;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -127,12 +129,7 @@ function LoginForm() {
           <span className="h-px flex-1 bg-gray-200" />
         </div>
 
-        <GoogleLoginButton
-          onSuccess={(u) => {
-            const dash = u.role === 'admin' ? '/dashboard/admin' : u.role === 'storeManager' ? '/dashboard/manager' : '/dashboard/customer';
-            router.replace(redirect || dash);
-          }}
-        />
+        <GoogleLoginButton callbackURL={safeRedirect || '/dashboard/customer'} />
 
         <p className="mt-6 text-center text-sm text-gray-500">
           New to GreenBasket?{' '}

@@ -39,15 +39,15 @@ export function AuthProvider({ children }) {
     return data.user;
   }, []);
 
-  const loginWithGoogle = useCallback(async (idToken) => {
-    const { data, error } = await authClient.signIn.social({
+  // Google OAuth runs entirely inside BetterAuth on this Next.js app. The
+  // browser is redirected to Google and back to callbackURL, where the cookie
+  // session is restored by the getSession() call on mount.
+  const loginWithGoogle = useCallback(async (callbackURL = '/dashboard/customer') => {
+    const { error } = await authClient.signIn.social({
       provider: 'google',
-      idToken: { token: idToken },
+      callbackURL,
     });
     if (error) throw new Error(error.message || 'Google sign-in failed');
-    const signedInUser = 'user' in (data || {}) ? (data as any).user : null;
-    setUser(signedInUser || null);
-    return signedInUser || null;
   }, []);
 
   const register = useCallback(async (body) => {
