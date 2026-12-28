@@ -1,11 +1,11 @@
 'use client';
 
-// Reset password page: email + code + new password with validation.
+// Reset password via BetterAuth using the ?token= issued by requestPasswordReset.
 
 import { useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { authAPI } from '@/services/api';
+import { authClient } from '@/lib/auth-client';
 import { toast } from 'sonner';
 import { ShieldCheck } from 'lucide-react';
 
@@ -19,8 +19,7 @@ function ResetForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
-  const [email, setEmail] = useState(searchParams.get('email') || '');
-  const [code, setCode] = useState(searchParams.get('code') || '');
+  const [token] = useState(searchParams.get('token') || '');
   const [newPassword, setNewPassword] = useState('');
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
@@ -31,8 +30,8 @@ function ResetForm() {
   const onSubmit = async (e) => {
     e.preventDefault();
     setError(null);
-    if (!email || !code || !newPassword) {
-      setError('All fields are required.');
+    if (!token) {
+      setError('Reset token is missing. Request a new one from Forgot Password.');
       return;
     }
     if (!allValid) {
@@ -41,7 +40,8 @@ function ResetForm() {
     }
     setSubmitting(true);
     try {
-      await authAPI.resetPassword({ email, code, newPassword });
+      const { error: authError } = await authClient.resetPassword({ newPassword, token });
+      if (authError) throw new Error(authError.message || 'Reset failed');
       toast.success('Password reset successful! Please log in.');
       router.push('/login');
     } catch (err) {
@@ -60,24 +60,10 @@ function ResetForm() {
             <ShieldCheck className="h-7 w-7" />
           </span>
           <h1 className="text-2xl font-extrabold text-gray-900">Reset Password</h1>
-          <p className="mt-1 text-sm text-gray-500">Enter the reset code and your new password.</p>
+          <p className="mt-1 text-sm text-gray-500">Enter your new password to reset your account.</p>
         </div>
 
         <form onSubmit={onSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="email" className="label-text">Email</label>
-            <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="input-field" />
-          </div>
-          <div>
-            <label htmlFor="code" className="label-text">Reset Code</label>
-            <input
-              id="code"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="8-character code"
-              className="input-field font-mono tracking-widest"
-            />
-          </div>
           <div>
             <label htmlFor="newPassword" className="label-text">New Password</label>
             <input

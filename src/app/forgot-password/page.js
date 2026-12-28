@@ -1,20 +1,16 @@
 'use client';
 
-// Forgot password: enter email -> receive a reset code (shown in the response
-// because no email service is configured for this project) -> reset on the
-// reset-password page.
+// Forgot password via BetterAuth. No email service is configured in this
+// assignment, so in development the reset token is logged on the server console.
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { authAPI } from '@/services/api';
+import { authClient } from '@/lib/auth-client';
 import { toast } from 'sonner';
 import { KeyRound, MailQuestion } from 'lucide-react';
 
 export default function ForgotPasswordPage() {
-  const router = useRouter();
   const [email, setEmail] = useState('');
-  const [code, setCode] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState(null);
 
@@ -27,14 +23,13 @@ export default function ForgotPasswordPage() {
     }
     setSubmitting(true);
     try {
-      const res = await authAPI.forgotPassword(email);
-      toast.success('Reset code generated');
-      // dev mode: the code is returned in the response; pass it to the reset page
-      if (res.data?.resetCode) {
-        router.push(`/reset-password?email=${encodeURIComponent(email)}&code=${res.data.resetCode}`);
-      } else {
-        toast.info('If the account exists, a reset code has been generated.');
-      }
+      const { error: authError } = await authClient.requestPasswordReset({
+        email,
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
+      if (authError) throw new Error(authError.message || 'Could not generate a reset token');
+      toast.success('If an account exists for this email, a reset token has been generated.');
+      toast.info('Development mode: check the server console for the reset token, then open /reset-password?token=...');
     } catch (err) {
       setError(err.message || 'Something went wrong');
       toast.error(err.message || 'Something went wrong');
@@ -52,7 +47,7 @@ export default function ForgotPasswordPage() {
           </span>
           <h1 className="text-2xl font-extrabold text-gray-900">Forgot Password?</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Enter your account email and we&apos;ll generate a password reset code.
+            Enter your account email and we&apos;ll generate a password reset token.
           </p>
         </div>
 
@@ -73,7 +68,7 @@ export default function ForgotPasswordPage() {
 
           <button type="submit" disabled={submitting} className="btn-primary w-full !py-3">
             {submitting ? <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <KeyRound className="h-5 w-5" />}
-            {submitting ? 'Generating code...' : 'Get Reset Code'}
+            {submitting ? 'Generating token...' : 'Get Reset Token'}
           </button>
         </form>
 
