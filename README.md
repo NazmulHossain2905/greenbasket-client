@@ -14,7 +14,7 @@ GreenBasket is an online grocery ordering and delivery platform. This repository
 - Responsive home page with 3 hero sliders, featured products, special offers, why-choose, how-it-works and category sections (Framer Motion animations)
 - Shop page with product search, category filter, availability filter, sorting and pagination
 - Protected product details page with redirect-back-after-login
-- JWT authentication (email/password + Google Sign-In), forgot/reset password
+- BetterAuth authentication (email/password + Google Sign-In via ID token), forgot/reset password, role and pending-manager hooks
 - Customer dashboard: overview with charts, cart, checkout (COD + SSLCommerz), orders with cancel, profile
 - Store Manager dashboard: overview with charts, product management (add/edit/delete with image upload), order status management, profile
 - Admin dashboard: platform statistics with charts, manage store managers (activate/deactivate), manage transactions with status filter, profile
@@ -23,7 +23,8 @@ GreenBasket is an online grocery ordering and delivery platform. This repository
 
 ## Technology Stack
 
-- Next.js (App Router), JavaScript, React 19, Tailwind CSS v4 (current implementation; `AGENTS.md §2` specifies TypeScript, React Hook Form, and Zod as the target stack — see `docs/STATUS.md`)
+- Next.js (App Router), React 19, Tailwind CSS v4, TypeScript auth modules (`src/lib/auth.ts`, `src/lib/auth-client.ts`, `src/app/api/auth/[...all]/route.ts`); application pages are currently JavaScript (`AGENTS.md §2` also targets React Hook Form and Zod — see `docs/STATUS.md`)
+- BetterAuth (`better-auth` + `@better-auth/mongo-adapter`) for cookie-backed sessions
 - Native Fetch API, React Context API for auth + cart state
 - Framer Motion, Lucide React, Sonner, Recharts
 
@@ -33,6 +34,8 @@ GreenBasket is an online grocery ordering and delivery platform. This repository
 | --- | --- |
 | next | Next.js framework (App Router) |
 | react / react-dom | UI library |
+| better-auth, @better-auth/mongo-adapter, mongodb | Client-hosted BetterAuth sessions and MongoDB adapter |
+| typescript, @types/react, @types/node | Type checking for auth modules |
 | framer-motion | Hero slider + section entrance + hover animations |
 | lucide-react | Icon set |
 | sonner | Toast notifications |
@@ -55,9 +58,15 @@ The app starts on `http://localhost:3000`. The backend server must be running (s
 | Variable | Description |
 | --- | --- |
 | `NEXT_PUBLIC_API_URL` | Backend API base URL, e.g. `http://localhost:5000` |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth Client ID (public client ID only) |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | Google OAuth Client ID (used by GIS for ID-token sign-in) |
+| `BETTER_AUTH_SECRET` | Server-only BetterAuth signing/encryption secret (generate with `openssl rand -base64 32`) |
+| `BETTER_AUTH_URL` | Public client origin, e.g. `http://localhost:3000` |
+| `MONGODB_URI`, `DB_NAME` | MongoDB connection shared with the Express backend |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Server-only Google OAuth credentials for BetterAuth |
 
-Secrets (JWT secret, Gemini API key, SSLCommerz credentials, DB URI) live **only on the backend** — never exposed to the browser.
+Only `NEXT_PUBLIC_*` values reach the browser; `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, and `MONGODB_URI` are server-side Next.js variables and must never be committed. All other secrets (Gemini API key, SSLCommerz credentials) live only in the Express backend.
+
+**Backend authentication:** BetterAuth's `jwt()` plugin issues a short-lived JWT at `/api/auth/token` (`GET`), and `src/lib/getClientToken.ts` attaches it as `Authorization: Bearer` on Express API calls. Express verifies it against `/api/auth/jwks` using `jose` — no shared secret or BetterAuth package on the server.
 
 ## Development Commands
 
@@ -72,10 +81,10 @@ npm run lint    # ESLint
 
 1. Google Cloud Console → APIs & Services → Credentials → Create OAuth Client ID (Web application).
 2. Add your frontend URL (e.g. `http://localhost:3000` and your Vercel URL) to **Authorized JavaScript origins**.
-3. Copy the Client ID into `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (frontend) and `GOOGLE_CLIENT_ID` (backend).
+3. Copy the Client ID into `NEXT_PUBLIC_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_ID`, and the Client Secret into `GOOGLE_CLIENT_SECRET` (all in `greenbasket-client/.env.local` for BetterAuth).
 
 ## Deployment (Vercel)
 
 1. Push this repository to GitHub and import it on Vercel.
-2. Set `NEXT_PUBLIC_API_URL` (your deployed backend URL) and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
+2. Set `NEXT_PUBLIC_API_URL` (your deployed backend URL), `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (deployed client URL), `MONGODB_URI`, `DB_NAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`.
 3. Deploy. All routes work on direct reload; logged-in sessions persist via the httpOnly cookie.
