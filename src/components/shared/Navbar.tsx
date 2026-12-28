@@ -18,8 +18,12 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
 
-  // close dropdowns on route change / outside click
-  useEffect(() => setMenuOpen(false), [pathname]);
+  // close the mobile menu when the route changes (adjust state during render)
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setMenuOpen(false);
+  }
   useEffect(() => {
     const onClick = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);

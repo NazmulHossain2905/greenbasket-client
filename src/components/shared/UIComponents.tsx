@@ -71,7 +71,14 @@ export function StatCardSkeleton() {
 }
 
 // Generic empty state with icon, message and optional action
-export function EmptyState({ icon: Icon = Package, title, message, actionLabel, actionHref, onAction }) {
+export function EmptyState({ icon: Icon = Package, title, message, actionLabel, actionHref, onAction }: {
+  icon?: any;
+  title: string;
+  message: string;
+  actionLabel?: string;
+  actionHref?: string;
+  onAction?: () => void;
+}) {
   return (
     <div className="card flex flex-col items-center gap-3 px-6 py-14 text-center">
       <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-light text-brand">

@@ -22,17 +22,15 @@ export default function ManageTransactionsPage() {
   const [filter, setFilter] = useState('all');
   const [loading, setLoading] = useState(true);
 
-  const load = useCallback(async (status) => {
-    setLoading(true);
-    try {
-      const res = await adminAPI.transactions(status);
-      setTransactions(res.data);
-    } catch (err) {
-      toast.error(err.message || 'Could not load transactions');
-      setTransactions([]);
-    } finally {
-      setLoading(false);
-    }
+  const load = useCallback((status) => {
+    adminAPI
+      .transactions(status)
+      .then((res) => setTransactions(res.data))
+      .catch((err) => {
+        toast.error(err.message || 'Could not load transactions');
+        setTransactions([]);
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -47,7 +45,10 @@ export default function ManageTransactionsPage() {
         {['all', 'Paid', 'Pending', 'Failed', 'Cancelled'].map((s) => (
           <button
             key={s}
-            onClick={() => setFilter(s)}
+            onClick={() => {
+              if (s !== filter) setLoading(true);
+              setFilter(s);
+            }}
             className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
               filter === s ? 'bg-brand text-white' : 'bg-gray-100 text-gray-600 hover:bg-brand-light hover:text-brand'
             }`}

@@ -21,15 +21,15 @@ export default function CheckoutPage() {
   const { items, totalQty, totalPrice, clearCart, hydrated } = useCart();
 
   const [step, setStep] = useState(1); // 1 = delivery info, 2 = payment
-  const [form, setForm] = useState({ name: user?.name || '', phone: user?.phone || '', address: '' });
-  const [errors, setErrors] = useState({});
+  const [form, setForm] = useState<any>({ name: user?.name || '', phone: user?.phone || '', address: '' });
+  const [errors, setErrors] = useState<any>({});
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [submitting, setSubmitting] = useState(false);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const validateDelivery = () => {
-    const errs = {};
+    const errs: any = {};
     if (!form.name.trim()) errs.name = 'Customer name is required';
     if (!form.phone.trim()) errs.phone = 'Contact number is required';
     else if (!/^[0-9+\-\s]{6,}$/.test(form.phone)) errs.phone = 'Enter a valid contact number';

@@ -16,16 +16,15 @@ export default function MyOrdersPage() {
   const [expanded, setExpanded] = useState(null);
   const [cancelling, setCancelling] = useState(null);
 
-  const load = useCallback(async () => {
-    try {
-      const res = await orderAPI.myOrders();
-      setOrders(res.data);
-    } catch {
-      setOrders([]);
-      toast.error('Could not load your orders');
-    } finally {
-      setLoading(false);
-    }
+  const load = useCallback(() => {
+    orderAPI
+      .myOrders()
+      .then((res) => setOrders(res.data))
+      .catch(() => {
+        setOrders([]);
+        toast.error('Could not load your orders');
+      })
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {

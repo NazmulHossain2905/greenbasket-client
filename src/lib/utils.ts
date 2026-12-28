@@ -8,10 +8,22 @@ export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000
 const PUBLIC_PREFIXES = ['/api/products', '/api/categories', '/api/stores'];
 const isPublic = (path) => PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}?`));
 
+export interface ApiRequestOptions {
+  method?: string;
+  body?: any;
+  formData?: FormData;
+  signal?: AbortSignal;
+}
+
+export interface ApiError extends Error {
+  status?: number;
+  errors?: string[] | null;
+}
+
 // fetch wrapper: sends the short-lived BetterAuth JWT as Authorization: Bearer
 // so Express can verify it via JWKS (no long-lived token in localStorage).
-export async function api(path, { method = 'GET', body, formData, signal } = {}) {
-  const headers = {};
+export async function api(path: string, { method = 'GET', body, formData, signal }: ApiRequestOptions = {}): Promise<any> {
+  const headers: Record<string, string> = {};
   let payload;
   if (formData) {
     payload = formData; // browser sets multipart headers automatically
@@ -41,7 +53,7 @@ export async function api(path, { method = 'GET', body, formData, signal } = {})
   }
 
   if (!res.ok || (data && data.success === false)) {
-    const err = new Error(data?.message || `Request failed (${res.status})`);
+    const err: ApiError = new Error(data?.message || `Request failed (${res.status})`);
     err.status = res.status;
     err.errors = data?.errors || null;
     throw err;

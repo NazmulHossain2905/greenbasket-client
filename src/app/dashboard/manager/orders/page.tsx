@@ -28,14 +28,14 @@ export default function ManagerOrdersPage() {
   const [updating, setUpdating] = useState(null);
   const [statusFilter, setStatusFilter] = useState('all');
 
-  const load = useCallback(async () => {
-    try {
-      const res = await managerAPI.storeOrders();
-      setOrders(res.data);
-    } catch (err) {
-      toast.error(err.message || 'Could not load store orders');
-      setOrders([]);
-    }
+  const load = useCallback(() => {
+    managerAPI
+      .storeOrders()
+      .then((res) => setOrders(res.data))
+      .catch((err) => {
+        toast.error(err.message || 'Could not load store orders');
+        setOrders([]);
+      });
   }, []);
 
   useEffect(() => {

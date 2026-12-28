@@ -17,10 +17,10 @@ export default function AddProductPage() {
   const [categories, setCategories] = useState([]);
   const [uploading, setUploading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [form, setForm] = useState({
+  const [form, setForm] = useState<any>({
     name: '', description: '', image: '', category: '', price: '', discountPrice: '', unit: '', stock: '', featured: false,
   });
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<any>({});
 
   useEffect(() => {
     catalogAPI.categories().then((r) => setCategories(r.data)).catch(() => {});
@@ -49,7 +49,7 @@ export default function AddProductPage() {
   };
 
   const validate = () => {
-    const errs = {};
+    const errs: any = {};
     if (!form.name.trim()) errs.name = 'Product name is required';
     if (!form.category) errs.category = 'Please select a category';
     if (form.price === '' || Number(form.price) < 0) errs.price = 'Enter a valid price';

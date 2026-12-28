@@ -23,7 +23,7 @@ export const catalogAPI = {
   products: (params = {}) => {
     const q = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => {
-      if (v !== undefined && v !== null && v !== '' && v !== 'all') q.set(k, v);
+      if (v !== undefined && v !== null && v !== '' && v !== 'all') q.set(k, String(v));
     });
     return api(`/api/products?${q.toString()}`);
   },

@@ -20,15 +20,17 @@ export default function MyStorePage() {
   const [savingEdit, setSavingEdit] = useState(false);
   const [deleting, setDeleting] = useState(null);
 
-  const load = useCallback(async () => {
-    try {
-      const res = await managerAPI.myStore();
-      setStore(res.data.store);
-      setProducts(res.data.products);
-    } catch (err) {
-      toast.error(err.message || 'Could not load your store');
-      setProducts([]);
-    }
+  const load = useCallback(() => {
+    managerAPI
+      .myStore()
+      .then((res) => {
+        setStore(res.data.store);
+        setProducts(res.data.products);
+      })
+      .catch((err) => {
+        toast.error(err.message || 'Could not load your store');
+        setProducts([]);
+      });
   }, []);
 
   useEffect(() => {

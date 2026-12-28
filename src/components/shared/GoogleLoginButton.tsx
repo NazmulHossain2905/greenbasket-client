@@ -7,9 +7,14 @@ import { useEffect, useRef, useState, useCallback } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 
-export default function GoogleLoginButton({ onSuccess, label = 'Continue with Google' }) {
+export default function GoogleLoginButton({ onSuccess, label = 'Continue with Google' }: { onSuccess?: (user: any) => void; label?: string }) {
   const { loginWithGoogle } = useAuth();
-  const [scriptReady, setScriptReady] = useState(false);
+  // if the GIS script is already on the page (e.g. another instance loaded
+  // it), start ready; the rendered markup does not depend on this flag, so
+  // the server/client initial values cannot cause a hydration mismatch
+  const [scriptReady, setScriptReady] = useState(
+    () => typeof window !== 'undefined' && !!(window as any).google?.accounts?.id
+  );
   const [loading, setLoading] = useState(false);
   const btnRef = useRef(null);
   const clientRef = useRef(null);
@@ -39,10 +44,7 @@ export default function GoogleLoginButton({ onSuccess, label = 'Continue with Go
   // load GIS script once
   useEffect(() => {
     if (!clientId || clientId.startsWith('placeholder')) return;
-    if (window.google?.accounts?.id) {
-      setScriptReady(true);
-      return;
-    }
+    if ((window as any).google?.accounts?.id) return;
     const s = document.createElement('script');
     s.src = 'https://accounts.google.com/gsi/client';
     s.async = true;
@@ -56,12 +58,12 @@ export default function GoogleLoginButton({ onSuccess, label = 'Continue with Go
   useEffect(() => {
     if (!scriptReady || !btnRef.current || clientRef.current) return;
     try {
-      clientRef.current = window.google.accounts.id.initialize({
+      clientRef.current = (window as any).google.accounts.id.initialize({
         client_id: clientId,
         callback: (resp) => cbRef.current(resp),
         ux_mode: 'popup',
       });
-      window.google.accounts.id.renderButton(btnRef.current, {
+      (window as any).google.accounts.id.renderButton(btnRef.current, {
         theme: 'outline',
         size: 'large',
         shape: 'pill',

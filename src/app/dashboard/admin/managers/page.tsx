@@ -14,14 +14,14 @@ export default function ManageManagersPage() {
   const [managers, setManagers] = useState(null);
   const [updating, setUpdating] = useState(null);
 
-  const load = useCallback(async () => {
-    try {
-      const res = await userAPI.adminManagers();
-      setManagers(res.data);
-    } catch (err) {
-      toast.error(err.message || 'Could not load store managers');
-      setManagers([]);
-    }
+  const load = useCallback(() => {
+    userAPI
+      .adminManagers()
+      .then((res) => setManagers(res.data))
+      .catch((err) => {
+        toast.error(err.message || 'Could not load store managers');
+        setManagers([]);
+      });
   }, []);
 
   useEffect(() => {

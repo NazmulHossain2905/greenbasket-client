@@ -21,9 +21,9 @@ export default function RegisterPage() {
   const { register } = useAuth();
   const router = useRouter();
 
-  const [form, setForm] = useState({ name: '', email: '', photo: '', password: '', role: 'customer' });
+  const [form, setForm] = useState<any>({ name: '', email: '', photo: '', password: '', role: 'customer' });
   const [showPw, setShowPw] = useState(false);
-  const [errors, setErrors] = useState({});
+  const [errors, setErrors] = useState<any>({});
   const [submitting, setSubmitting] = useState(false);
 
   const checks = passwordChecks(form.password);
@@ -31,7 +31,7 @@ export default function RegisterPage() {
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const validate = () => {
-    const errs = {};
+    const errs: any = {};
     if (!form.name.trim()) errs.name = 'Name is required';
     if (!form.email.trim()) errs.email = 'Email is required';
     else if (!/^\S+@\S+\.\S+$/.test(form.email)) errs.email = 'Enter a valid email address';

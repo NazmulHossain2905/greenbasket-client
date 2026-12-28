@@ -26,17 +26,15 @@ export default function ShopPage() {
   const [sort, setSort] = useState('newest');
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
 
-  const fetchProducts = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await catalogAPI.products({ search, category, availability, sort, page, limit: 12 });
-      setProducts(res.data.products);
-      setPagination(res.data.pagination);
-    } catch {
-      setProducts([]);
-    } finally {
-      setLoading(false);
-    }
+  const fetchProducts = useCallback(() => {
+    catalogAPI
+      .products({ search, category, availability, sort, page, limit: 12 })
+      .then((res) => {
+        setProducts(res.data.products);
+        setPagination(res.data.pagination);
+      })
+      .catch(() => setProducts([]))
+      .finally(() => setLoading(false));
   }, [search, category, availability, sort, page]);
 
   useEffect(() => {
@@ -52,7 +50,7 @@ export default function ShopPage() {
     const params = new URLSearchParams(searchParams.toString());
     Object.entries(changes).forEach(([k, v]) => {
       if (!v || v === 'all' || v === 'newest' || (k === 'page' && v === 1)) params.delete(k);
-      else params.set(k, v);
+      else params.set(k, String(v));
     });
     router.push(`/shop?${params.toString()}`);
   };

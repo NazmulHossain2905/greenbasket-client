@@ -19,7 +19,7 @@ export function AuthProvider({ children }) {
     let cancelled = false;
     (async () => {
       try {
-        const { data } = await authClient.getSession();
+        const { data } = await authClient.getSession({ query: {}, fetchOptions: { credentials: 'include' } });
         if (!cancelled) setUser(data?.user || null);
       } catch {
         if (!cancelled) setUser(null);
@@ -45,8 +45,9 @@ export function AuthProvider({ children }) {
       idToken: { token: idToken },
     });
     if (error) throw new Error(error.message || 'Google sign-in failed');
-    setUser(data?.user || null);
-    return data?.user || null;
+    const signedInUser = 'user' in (data || {}) ? (data as any).user : null;
+    setUser(signedInUser || null);
+    return signedInUser || null;
   }, []);
 
   const register = useCallback(async (body) => {
@@ -64,7 +65,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
-      await authClient.signOut();
+      await authClient.signOut({ fetchOptions: { credentials: 'include' } });
     } catch {
       // ignore network errors on logout
     }
@@ -74,7 +75,7 @@ export function AuthProvider({ children }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const { data } = await authClient.getSession();
+      const { data } = await authClient.getSession({ query: {} });
       setUser(data?.user || null);
     } catch {
       // ignore

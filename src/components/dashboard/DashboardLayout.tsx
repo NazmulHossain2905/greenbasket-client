@@ -41,8 +41,13 @@ export default function DashboardLayout({ role, title, children }) {
   const router = useRouter();
   const pathname = usePathname();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [prevPathname, setPrevPathname] = useState(pathname);
 
-  useEffect(() => setSidebarOpen(false), [pathname]);
+  // close the mobile sidebar when the route changes (adjust state during render)
+  if (prevPathname !== pathname) {
+    setPrevPathname(pathname);
+    setSidebarOpen(false);
+  }
 
   // auth guard: wait for session restore, then enforce role
   useEffect(() => {
