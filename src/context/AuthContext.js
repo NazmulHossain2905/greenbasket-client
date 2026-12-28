@@ -1,35 +1,28 @@
 'use client';
 
-// Authentication context: stores the logged-in user and restores the session
-// on mount via GET /api/auth/me using the httpOnly gb_token cookie.
-// Note: the JWT is currently also written to localStorage as gb_token but is
-// never read or sent as an Authorization header; remove that write during the
-// auth hardening described in docs/STATUS.md.
+// Authentication via BetterAuth (Next.js /api/auth/* route handler).
+// Sessions are cookie-backed; no JWT or auth token is stored in localStorage.
 
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
-import { authAPI } from '@/services/api';
+import { authClient } from '@/lib/auth-client';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [store, setStore] = useState(null); // manager's assigned store
-  const [loading, setLoading] = useState(true); // initial restore
-  const [justRegistered, setJustRegistered] = useState(null); // email after register -> login
+  const [store, setStore] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [justRegistered, setJustRegistered] = useState(null);
 
-  // restore session on mount (keeps private routes working after reload)
+  // Restore the BetterAuth session on mount so private routes survive reloads.
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await authAPI.me();
-        if (!cancelled) {
-          setUser(res.data.user);
-          setStore(res.data.store || null);
-          if (res.data.token) localStorage.setItem('gb_token', res.data.token);
-        }
+        const { data } = await authClient.getSession();
+        if (!cancelled) setUser(data?.user || null);
       } catch {
-        localStorage.removeItem('gb_token');
+        if (!cancelled) setUser(null);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -40,42 +33,49 @@ export function AuthProvider({ children }) {
   }, []);
 
   const login = useCallback(async (email, password) => {
-    const res = await authAPI.login({ email, password });
-    localStorage.setItem('gb_token', res.data.token);
-    setUser(res.data.user);
-    if (res.data.store) setStore(res.data.store);
-    return res.data.user;
+    const { data, error } = await authClient.signIn.email({ email, password });
+    if (error) throw new Error(error.message || 'Login failed');
+    setUser(data.user);
+    return data.user;
   }, []);
 
   const loginWithGoogle = useCallback(async (idToken) => {
-    const res = await authAPI.googleLogin(idToken);
-    localStorage.setItem('gb_token', res.data.token);
-    setUser(res.data.user);
-    return res.data.user;
+    const { data, error } = await authClient.signIn.social({
+      provider: 'google',
+      idToken: { token: idToken },
+    });
+    if (error) throw new Error(error.message || 'Google sign-in failed');
+    setUser(data?.user || null);
+    return data?.user || null;
   }, []);
 
   const register = useCallback(async (body) => {
-    const res = await authAPI.register(body);
+    const { data, error } = await authClient.signUp.email({
+      name: body.name,
+      email: body.email,
+      password: body.password,
+      image: body.photo,
+      role: body.role || 'customer',
+    });
+    if (error) throw new Error(error.message || 'Registration failed');
     setJustRegistered(body.email);
-    return res;
+    return data;
   }, []);
 
   const logout = useCallback(async () => {
     try {
-      await authAPI.logout();
+      await authClient.signOut();
     } catch {
       // ignore network errors on logout
     }
-    localStorage.removeItem('gb_token');
     setUser(null);
     setStore(null);
   }, []);
 
   const refreshUser = useCallback(async () => {
     try {
-      const res = await authAPI.me();
-      setUser(res.data.user);
-      setStore(res.data.store || null);
+      const { data } = await authClient.getSession();
+      setUser(data?.user || null);
     } catch {
       // ignore
     }
