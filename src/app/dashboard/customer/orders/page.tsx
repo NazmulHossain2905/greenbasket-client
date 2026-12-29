@@ -78,7 +78,17 @@ export default function MyOrdersPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className={`badge ${o.paymentStatus === 'Paid' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'}`}>
+                  <span
+                    className={`badge ${
+                      o.paymentStatus === 'paid'
+                        ? 'bg-green-100 text-green-700'
+                        : o.paymentStatus === 'refunded'
+                          ? 'bg-purple-100 text-purple-700'
+                          : ['failed', 'cancelled'].includes(o.paymentStatus)
+                            ? 'bg-red-100 text-red-600'
+                            : 'bg-amber-100 text-amber-700'
+                    }`}
+                  >
                     {o.paymentStatus}
                   </span>
                   <span className={`badge ${ORDER_STATUS_STYLE[o.orderStatus]}`}>

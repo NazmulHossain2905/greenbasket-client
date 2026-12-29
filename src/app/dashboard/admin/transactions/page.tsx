@@ -15,6 +15,7 @@ const STATUS_STYLE = {
   Pending: 'bg-amber-100 text-amber-700',
   Failed: 'bg-red-100 text-red-600',
   Cancelled: 'bg-gray-100 text-gray-500',
+  Refunded: 'bg-purple-100 text-purple-700',
 };
 
 export default function ManageTransactionsPage() {
@@ -42,7 +43,7 @@ export default function ManageTransactionsPage() {
       {/* payment status filter */}
       <div className="mb-5 flex flex-wrap items-center gap-2">
         <span className="text-sm font-medium text-gray-500">Payment status:</span>
-        {['all', 'Paid', 'Pending', 'Failed', 'Cancelled'].map((s) => (
+        {['all', 'Paid', 'Pending', 'Failed', 'Cancelled', 'Refunded'].map((s) => (
           <button
             key={s}
             onClick={() => {
