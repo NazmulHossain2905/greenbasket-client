@@ -59,6 +59,12 @@ export const adminAPI = {
   transactions: (status) => api(`/api/transactions${status && status !== 'all' ? `?status=${status}` : ''}`),
 };
 
+// ---------- Stripe payments ----------
+export const stripeAPI = {
+  createCheckout: (orderIds) => api('/api/payments/stripe/checkout', { method: 'POST', body: { orderIds } }),
+  status: (sessionId) => api(`/api/payments/stripe/status?session_id=${encodeURIComponent(sessionId)}`),
+};
+
 // ---------- AI assistant ----------
 export const aiAPI = {
   chat: (message, history) => api('/api/ai/chat', { method: 'POST', body: { message, history } }),
