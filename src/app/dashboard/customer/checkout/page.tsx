@@ -1,32 +1,36 @@
 'use client';
 
 // Checkout: Step 1 delivery address form, Step 2 order review + payment method
-// (Cash on Delivery / SSLCommerz online payment). After a successful order the
-// cart is cleared. Online payment redirects to the SSLCommerz gateway.
+// (Cash on Delivery / Stripe Checkout). Online payments are handled on Stripe's
+// hosted page and confirmed only by the backend webhook.
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import DashboardLayout from '@/components/dashboard/DashboardLayout';
-import { orderAPI } from '@/services/api';
+import { orderAPI, stripeAPI } from '@/services/api';
 import { formatBDT } from '@/lib/utils';
 import { toast } from 'sonner';
 import { EmptyCartState } from '@/components/shared/UIComponents';
 import { MapPin, CreditCard, Banknote, ShieldCheck, ArrowRight, ArrowLeft, CheckCircle2 } from 'lucide-react';
 
+const STEPS = [
+  { n: 1, label: 'Delivery Address' },
+  { n: 2, label: 'Payment' },
+];
+
 export default function CheckoutPage() {
   const router = useRouter();
   const { user } = useAuth();
   const { items, totalQty, totalPrice, clearCart, hydrated } = useCart();
-
   const [step, setStep] = useState(1); // 1 = delivery info, 2 = payment
   const [form, setForm] = useState<any>({ name: user?.name || '', phone: user?.phone || '', address: '' });
   const [errors, setErrors] = useState<any>({});
   const [paymentMethod, setPaymentMethod] = useState('cod');
   const [submitting, setSubmitting] = useState(false);
 
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const set = (k: string) => (e: any) => setForm((f: any) => ({ ...f, [k]: e.target.value }));
 
   const validateDelivery = () => {
     const errs: any = {};
@@ -39,7 +43,7 @@ export default function CheckoutPage() {
     return Object.keys(errs).length === 0;
   };
 
-  const onDeliverySubmit = (e) => {
+  const onDeliverySubmit = (e: any) => {
     e.preventDefault();
     if (validateDelivery()) setStep(2);
   };
@@ -55,27 +59,22 @@ export default function CheckoutPage() {
       });
       const data = res.data;
 
-      if (paymentMethod === 'sslcommerz' && data.paymentSessions?.length > 0) {
-        // online payment: clear cart then redirect to the gateway page
-        clearCart();
-        toast.success('Order placed! Redirecting to SSLCommerz...');
-        window.location.href = data.paymentSessions[0].gatewayPageURL;
+      if (paymentMethod === 'stripe') {
+        const orderIds = (data.orders || []).map((o: any) => o._id);
+        if (orderIds.length === 0) throw new Error('No orders were created for payment');
+        const checkout = await stripeAPI.createCheckout(orderIds);
+        if (!checkout.data?.url) throw new Error('Stripe Checkout URL was not returned');
+        // Keep the cart until Stripe confirms the payment on /payment/success.
+        toast.success('Redirecting to Stripe Checkout...');
+        window.location.href = checkout.data.url;
         return;
       }
 
-      if (paymentMethod === 'sslcommerz' && data.gatewayUnavailable) {
-        // gateway not configured: the order exists (Unpaid) — inform honestly
-        clearCart();
-        toast.warning('Order placed, but online payment is not configured on the server yet (SSLCommerz credentials missing). The store will contact you for Cash on Delivery.');
-        router.push('/dashboard/customer/orders');
-        return;
-      }
-
-      // COD success
+      // COD: order is placed and payment stays Unpaid until cash collection.
       clearCart();
       toast.success('Order placed successfully!');
       router.push('/dashboard/customer/orders');
-    } catch (err) {
+    } catch (err: any) {
       toast.error(err.message || 'Could not place the order');
     } finally {
       setSubmitting(false);
@@ -84,17 +83,16 @@ export default function CheckoutPage() {
 
   return (
     <DashboardLayout role="customer" title="Checkout">
-      {!hydrated ? null : items.length === 0 ? (
+      {!hydrated ? (
+        <div className="card p-10 text-center text-sm text-gray-500">Loading your cart...</div>
+      ) : items.length === 0 ? (
         <EmptyCartState />
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
             {/* Step indicator */}
             <div className="flex items-center gap-3">
-              {[
-                { n: 1, label: 'Delivery Address' },
-                { n: 2, label: 'Payment' },
-              ].map((s, i) => (
+              {STEPS.map((s, i) => (
                 <div key={s.n} className="flex items-center gap-3">
                   <span
                     className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold ${
@@ -103,7 +101,9 @@ export default function CheckoutPage() {
                   >
                     {step > s.n ? <CheckCircle2 className="h-4 w-4" /> : s.n}
                   </span>
-                  <span className={`text-sm font-semibold ${step >= s.n ? 'text-gray-900' : 'text-gray-400'}`}>{s.label}</span>
+                  <span className={`text-sm font-semibold ${step >= s.n ? 'text-gray-900' : 'text-gray-400'}`}>
+                    {s.label}
+                  </span>
                   {i === 0 && <span className="h-px w-10 bg-gray-200 sm:w-16" />}
                 </div>
               ))}
@@ -151,6 +151,7 @@ export default function CheckoutPage() {
                   </h3>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <button
+                      type="button"
                       onClick={() => setPaymentMethod('cod')}
                       className={`flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition-colors ${
                         paymentMethod === 'cod' ? 'border-brand bg-brand-light' : 'border-gray-200 hover:border-gray-300'
@@ -163,15 +164,16 @@ export default function CheckoutPage() {
                       </div>
                     </button>
                     <button
-                      onClick={() => setPaymentMethod('sslcommerz')}
+                      type="button"
+                      onClick={() => setPaymentMethod('stripe')}
                       className={`flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition-colors ${
-                        paymentMethod === 'sslcommerz' ? 'border-brand bg-brand-light' : 'border-gray-200 hover:border-gray-300'
+                        paymentMethod === 'stripe' ? 'border-brand bg-brand-light' : 'border-gray-200 hover:border-gray-300'
                       }`}
                     >
                       <ShieldCheck className="mt-0.5 h-6 w-6 text-brand" />
                       <div>
                         <p className="text-sm font-bold text-gray-900">Online Payment</p>
-                        <p className="mt-0.5 text-xs leading-5 text-gray-500">Pay securely now with cards or mobile banking via SSLCommerz.</p>
+                        <p className="mt-0.5 text-xs leading-5 text-gray-500">Pay securely by card on Stripe Checkout.</p>
                       </div>
                     </button>
                   </div>
