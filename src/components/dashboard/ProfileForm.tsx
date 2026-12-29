@@ -8,11 +8,16 @@ import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 import { UserRound, Save } from 'lucide-react';
 
+function isFetchError(err: unknown): err is TypeError {
+  return err instanceof TypeError && err.message?.includes('fetch');
+}
+
 export function ProfileForm() {
   const { refreshUser } = useAuth();
   const [profile, setProfile] = useState(null);
   const [form, setForm] = useState({ name: '', photo: '', phone: '', address: '' });
   const [saving, setSaving] = useState(false);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   useEffect(() => {
     userAPI
@@ -25,8 +30,15 @@ export function ProfileForm() {
           phone: res.data.phone || '',
           address: res.data.address || '',
         });
+        setProfileError(null);
       })
-      .catch((err) => toast.error(err.message || 'Could not load profile'));
+      .catch((err) => {
+        const msg = isFetchError(err)
+          ? 'Unable to reach the GreenBasket API server. Make sure the backend server is running (port 5000).'
+          : err.message || 'Could not load profile';
+        toast.error(msg);
+        setProfileError(msg);
+      });
   }, []);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -42,8 +54,12 @@ export function ProfileForm() {
       await userAPI.updateProfile(form);
       await refreshUser();
       toast.success('Profile updated successfully');
+      setProfileError(null);
     } catch (err) {
-      toast.error(err.message || 'Could not update profile');
+      const msg = isFetchError(err)
+        ? 'Unable to reach the GreenBasket API server. Make sure the backend server is running (port 5000).'
+        : err.message || 'Could not update profile';
+      toast.error(msg);
     } finally {
       setSaving(false);
     }
