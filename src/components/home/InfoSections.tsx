@@ -28,7 +28,7 @@ export function WhyChooseSection() {
     {
       icon: ShieldCheck,
       title: 'Secure Payment System',
-      text: 'Pay safely online with SSLCommerz or choose Cash on Delivery. Your payments are always protected.',
+      text: 'Pay safely online with Stripe or choose Cash on Delivery. Your payments are always protected.',
     },
   ];
 
@@ -64,7 +64,7 @@ export function HowItWorksSection() {
   const steps = [
     { icon: UserPlus, title: 'Create Your Account', text: 'Register in seconds as a customer and get instant access to all stores and products.' },
     { icon: Search, title: 'Search & Add to Cart', text: 'Filter by category and availability, then add your favourite groceries to the cart.' },
-    { icon: CreditCard, title: 'Checkout Securely', text: 'Enter your delivery address and pay with Cash on Delivery or SSLCommerz online payment.' },
+    { icon: CreditCard, title: 'Checkout Securely', text: 'Enter your delivery address and pay with Cash on Delivery or Stripe online payment.' },
     { icon: PackageCheck, title: 'Receive at Your Door', text: 'Track your order live while the store prepares and delivers your groceries to you.' },
   ];
 

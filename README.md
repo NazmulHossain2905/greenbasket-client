@@ -7,7 +7,7 @@ GitHub Repository: _(add your GitHub repository URL here)_
 
 ## Project Purpose
 
-GreenBasket is an online grocery ordering and delivery platform. This repository contains the **Next.js frontend**: a responsive grocery marketplace where customers browse products, manage a shopping cart, place orders with Cash on Delivery or SSLCommerz online payment, and chat with an AI grocery assistant. It also includes role-based dashboards for Admins, Store Managers, and Customers.
+GreenBasket is an online grocery ordering and delivery platform. This repository contains the **Next.js frontend**: a responsive grocery marketplace where customers browse products, manage a shopping cart, place orders with Cash on Delivery or Stripe Checkout online payment, and chat with an AI grocery assistant. It also includes role-based dashboards for Admins, Store Managers, and Customers.
 
 ## Key Features
 
@@ -15,7 +15,7 @@ GreenBasket is an online grocery ordering and delivery platform. This repository
 - Shop page with product search, category filter, availability filter, sorting and pagination
 - Protected product details page with redirect-back-after-login
 - BetterAuth authentication (email/password + Google Sign-In via ID token), forgot/reset password, role and pending-manager hooks
-- Customer dashboard: overview with charts, cart, checkout (COD + SSLCommerz), orders with cancel, profile
+- Customer dashboard: overview with charts, cart, checkout (COD + Stripe Checkout), orders with cancel, profile; read-only `/payment/success`, `/payment/fail`, `/payment/cancel` result pages
 - Store Manager dashboard: overview with charts, product management (add/edit/delete with image upload), order status management, profile
 - Admin dashboard: platform statistics with charts, manage store managers (activate/deactivate), manage transactions with status filter, profile
 - AI Grocery Shopping Assistant (Google Gemini, via backend endpoint)
@@ -63,7 +63,7 @@ The app starts on `http://localhost:3000`. The backend server must be running (s
 | `MONGODB_URI`, `DB_NAME` | MongoDB connection shared with the Express backend |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Server-only Google OAuth credentials for BetterAuth |
 
-Only `NEXT_PUBLIC_*` values reach the browser; `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, and `MONGODB_URI` are server-side Next.js variables and must never be committed. All other secrets (Gemini API key, SSLCommerz credentials) live only in the Express backend.
+Only `NEXT_PUBLIC_*` values reach the browser; `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, and `MONGODB_URI` are server-side Next.js variables and must never be committed. All other secrets (Gemini API key, Stripe secret and webhook signing keys) live only in the Express backend; no Stripe keys are needed in this frontend.
 
 **Backend authentication:** BetterAuth's `jwt()` plugin issues a short-lived JWT at `/api/auth/token` (`GET`), and `src/lib/getClientToken.ts` attaches it as `Authorization: Bearer` on Express API calls. Express verifies it against `/api/auth/jwks` using `jose` — no shared secret or BetterAuth package on the server.
 
