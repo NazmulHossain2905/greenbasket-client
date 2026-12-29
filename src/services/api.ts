@@ -8,6 +8,11 @@ import { api } from '@/lib/utils';
 export const userAPI = {
   profile: () => api('/api/users/profile'),
   updateProfile: (body) => api('/api/users/profile', { method: 'PUT', body }),
+  uploadImage: (file: File) => {
+    const fd = new FormData();
+    fd.append('image', file);
+    return api('/api/upload', { method: 'POST', formData: fd });
+  },
   adminOverview: () => api('/api/users/admin/overview'),
   adminManagers: () => api('/api/users/admin/managers'),
   toggleManager: (id, status) => api(`/api/users/admin/managers/${id}/status`, { method: 'PATCH', body: { status } }),
