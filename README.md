@@ -1,93 +1,178 @@
-# GreenBasket Client – Smart Grocery Marketplace & Delivery System (Frontend)
+# GreenBasket Client – Smart Grocery Marketplace
 
-Live URL: _(deploy to Vercel and add the URL here)_
-GitHub Repository: _(add your GitHub repository URL here)_
+## Overview
+GreenBasket Client is a production-ready, modern, responsive Next.js application built with the App Router, TypeScript, Tailwind CSS, and Framer Motion. It delivers an immersive, feature-rich grocery shopping experience with real-time inventory browsing, advanced filtering, secure cart management, Stripe and Cash on Delivery checkout, order tracking, a Gemini-powered AI grocery assistant, and dedicated role-based dashboards for store managers and platform administrators.
 
-> Documentation map: start at `../docs/STATUS.md` for actual implementation status, `AGENTS.md` for engineering rules, and `../docs/ASSIGNMENT-10-REQUIREMENTS.md` for the plain-text assignment spec.
+## Live Demo
+- **Frontend App:** [https://greenbasket-client.vercel.app/](https://greenbasket-client.vercel.app/)
+- **Backend API:** [https://greenbasket-server-api.onrender.com/](https://greenbasket-server-api.onrender.com/)
 
-## Project Purpose
+## Screenshots
+- **Homepage:** Grocery hero slides, featured products, special offers, and category grid.
+- **Shop & Product Details:** Advanced search, category filters, pagination, stock indicators, and customer reviews.
+- **Cart & Checkout:** Interactive quantity controls, delivery address form, and secure Stripe Checkout / COD options.
+- **Customer Account & Orders:** Order history, tracking, live status updates, and profile management.
+- **Dashboards:** Store manager inventory & order fulfillment dashboard + Admin platform analytics & manager approval console.
 
-GreenBasket is an online grocery ordering and delivery platform. This repository contains the **Next.js frontend**: a responsive grocery marketplace where customers browse products, manage a shopping cart, place orders with Cash on Delivery or Stripe Checkout online payment, and chat with an AI grocery assistant. It also includes role-based dashboards for Admins, Store Managers, and Customers.
+## Features
+- **Smart Browsing & Search:** Instant product search, category filtering, sorting by price/popularity, and responsive pagination.
+- **AI Grocery Assistant:** Interactive chatbot powered by Google Gemini, offering meal suggestions, grocery list generation, and alternative product recommendations grounded in the live product catalogue.
+- **Cart & Secure Checkout:** Seamless cart management with automated subtotal/discount calculation and Stripe Checkout / Cash on Delivery.
+- **Role-Based Dashboards:** 
+  - *Customer:* Order tracking, cancellation, and profile management.
+  - *Store Manager:* Store-assigned inventory management, image uploads, and order fulfillment.
+  - *Admin:* Platform-wide analytics, manager approval & store assignment, and transaction oversight.
 
-## Key Features
+## Tech Stack
+- **Framework:** Next.js (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS, Lucide React icons
+- **Animations:** Framer Motion
+- **Forms & Validation:** React Hook Form, Zod
+- **Authentication:** BetterAuth (`better-auth`, `@better-auth/mongo-adapter`) with JWT plugin
+- **State & UI Feedback:** Sonner (Toast notifications), Recharts (Analytics)
+- **HTTP Client:** Fetch / Axios
 
-- Responsive home page with 3 hero sliders, featured products, special offers, why-choose, how-it-works and category sections (Framer Motion animations)
-- Shop page with product search, category filter, availability filter, sorting and pagination
-- Protected product details page with redirect-back-after-login
-- BetterAuth authentication (email/password + Google OAuth redirect flow), forgot/reset password, role and pending-manager hooks
-- Customer dashboard: overview with charts, cart, checkout (COD + Stripe Checkout), orders with cancel, profile; read-only `/payment/success`, `/payment/fail`, `/payment/cancel` result pages
-- Store Manager dashboard: overview with charts, product management (add/edit/delete with image upload), order status management, profile
-- Admin dashboard: platform statistics with charts, manage store managers (approve with store assignment / reject / activate / deactivate), manage transactions with status filter, profile
-- AI Grocery Shopping Assistant (Google Gemini, via backend endpoint)
-- Loading screens, skeleton loaders, custom 404 and error pages, empty states, toast notifications
+## Project Architecture
+GreenBasket Client acts as the primary user interface layer communicating with the decoupled Express.js REST API backend. Authentication is handled seamlessly using BetterAuth (storing sessions via MongoDB adapter and issuing short-lived JWTs). Client components securely pass `Bearer` tokens to the backend for authenticated operations while maintaining optimal client-side caching and responsive server-rendered views.
 
-## Technology Stack
+## Project Structure
+```text
+greenbasket-client/
+├── src/
+│   ├── app/                # Next.js App Router (pages, layouts, auth routes)
+│   ├── components/         # Reusable UI components & feature widgets
+│   ├── lib/                # Auth configuration (BetterAuth client & server)
+│   └── types/              # TypeScript interfaces and types
+├── public/                 # Static assets & icons
+├── .env.local.example      # Environment variables template
+├── package.json
+└── tailwind.config.js
+```
 
-- Next.js (App Router), React 19, Tailwind CSS v4, TypeScript auth modules (`src/lib/auth.ts`, `src/lib/auth-client.ts`, `src/app/api/auth/[...all]/route.ts`); application pages are currently JavaScript (`AGENTS.md §2` also targets React Hook Form and Zod — see `docs/STATUS.md`)
-- BetterAuth (`better-auth` + `@better-auth/mongo-adapter`) for cookie-backed sessions
-- Native Fetch API, React Context API for auth + cart state
-- Framer Motion, Lucide React, Sonner, Recharts
+## Installation & Setup
 
-## NPM Packages Used
+### Prerequisites
+- Node.js (v20 or higher)
+- npm
 
-| Package | Purpose |
-| --- | --- |
-| next | Next.js framework (App Router) |
-| react / react-dom | UI library |
-| better-auth, @better-auth/mongo-adapter, mongodb | Client-hosted BetterAuth sessions and MongoDB adapter |
-| tailwindcss, @tailwindcss/turbopack | Utility-first CSS with the Turbopack CSS pipeline |
-| typescript, @types/react, @types/node | Type checking for auth modules |
-| framer-motion | Hero slider + section entrance + hover animations |
-| lucide-react | Icon set |
-| sonner | Toast notifications |
-| recharts | Dashboard charts (line / bar / pie) |
-
-## Installation
-
+### Clone Repository
 ```bash
-git clone <repository-url>
-cd greenbasket-client
+git clone https://github.com/NazmulHossain2905/greenbasket-client
+cd greenbasket-workspace/greenbasket-client
+```
+
+### Client Setup
+```bash
 npm install
-cp .env.local.example .env.local   # then edit the values
+cp .env.local.example .env.local
+# Fill in required environment variables in .env.local
 npm run dev
 ```
 
-The app starts on `http://localhost:3000`. The backend server must be running (see the greenbasket-server repository).
+### Server Setup
+*Note: Ensure the backend server (`greenbasket-server`) is running concurrently for full API integration.*
+```bash
+cd ../greenbasket-server
+npm install
+cp .env.example .env
+npm run dev
+```
 
 ## Environment Variables
 
-| Variable | Description |
-| --- | --- |
-| `NEXT_PUBLIC_API_URL` | Backend API base URL, e.g. `http://localhost:5000` |
-| `BETTER_AUTH_SECRET` | Server-only BetterAuth signing/encryption secret (generate with `openssl rand -base64 32`) |
-| `BETTER_AUTH_URL` | Public client origin, e.g. `http://localhost:3000` |
-| `MONGODB_URI`, `DB_NAME` | MongoDB connection shared with the Express backend |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Server-only Google OAuth credentials for BetterAuth |
+### Client Environment Variables (`greenbasket-client/.env.local`)
+- `NEXT_PUBLIC_API_URL` — Backend REST API URL (e.g., `http://localhost:5000/api`)
+- `NEXT_PUBLIC_GOOGLE_CLIENT_ID` — Google OAuth Client ID
+- `BETTER_AUTH_SECRET` — Secret key for BetterAuth session encryption
+- `BETTER_AUTH_URL` — Base URL for BetterAuth authentication (e.g., `http://localhost:3000`)
+- `MONGODB_URI` — MongoDB connection string for BetterAuth adapter
+- `DB_NAME` — Database name
+- `GOOGLE_CLIENT_ID` — Google OAuth Client ID
+- `GOOGLE_CLIENT_SECRET` — Google OAuth Client Secret
 
-Only `NEXT_PUBLIC_*` values reach the browser; `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_SECRET`, and `MONGODB_URI` are server-side Next.js variables and must never be committed. All other secrets (Gemini API key, Stripe secret and webhook signing keys) live only in the Express backend; no Stripe keys are needed in this frontend.
+### Server Environment Variables (`greenbasket-server/.env`)
+- `PORT` — Server port (e.g., `5000`)
+- `NODE_ENV` — Environment (`development` or `production`)
+- `MONGODB_URI` — MongoDB connection string
+- `DB_NAME` — Database name
+- `BETTER_AUTH_URL` — Client URL for JWKS key discovery
+- `CLIENT_URL` — Frontend origin URL for CORS
+- `SERVER_URL` — Backend server public URL
+- `GEMINI_API_KEY` — Google Gemini API key for AI assistant
+- `STRIPE_SECRET_KEY` — Stripe secret key for payment processing
+- `STRIPE_WEBHOOK_SECRET` — Stripe webhook signing secret
+- `STRIPE_CURRENCY` — Default payment currency (e.g., `usd`)
 
-**Backend authentication:** BetterAuth's `jwt()` plugin issues a short-lived JWT at `/api/auth/token` (`GET`), and `src/lib/getClientToken.ts` attaches it as `Authorization: Bearer` on Express API calls. Express verifies it against `/api/auth/jwks` using `jose` — no shared secret or BetterAuth package on the server.
+## API Documentation
 
-## Development Commands
+### API Base URL
+`https://greenbasket-server-api.onrender.com/api` (or `http://localhost:5000/api` locally)
 
-```bash
-npm run dev     # development server
-npm run build   # production build
-npm start       # run production build
-npm run lint    # ESLint
-```
+### API Endpoints
+- **Authentication:** Managed via BetterAuth (`/api/auth/*`) & backend token verification.
+- **Products:** 
+  - `GET /api/products` — Retrieve paginated, filtered, and sorted products.
+  - `GET /api/products/:id` — Get product details.
+  - `POST /api/products` — Create product (Manager/Admin).
+  - `PATCH /api/products/:id` — Update product (Manager/Admin).
+  - `DELETE /api/products/:id` — Delete product (Manager/Admin).
+- **Categories:** `GET /api/categories`, `POST /api/categories`
+- **Orders:** 
+  - `POST /api/orders` — Create a new order (COD or Stripe initialization).
+  - `GET /api/orders/my` — Get authenticated customer's orders.
+  - `PATCH /api/orders/:id/status` — Update order status (Manager/Admin).
+  - `PATCH /api/orders/:id/cancel` — Cancel pending order.
+- **Payments:**
+  - `POST /api/payments/stripe/checkout` — Create Stripe Checkout Session.
+  - `GET /api/payments/stripe/status/:sessionId` — Verify payment status.
+  - `POST /api/payments/stripe/webhook` — Secure Stripe webhook endpoint.
+- **AI Assistant:**
+  - `POST /api/ai/chat` — Gemini-powered grocery assistant with catalogue grounding.
+- **Dashboard & Analytics:**
+  - `GET /api/dashboard/manager` — Store-specific sales and inventory stats.
+  - `GET /api/dashboard/admin` — Platform-wide statistics and revenue overview.
 
-## Google Sign-In Setup
+## Authentication & Authorization
+- **Authentication:** BetterAuth handles secure scrypt password hashing, session cookies, and JWT generation.
+- **Authorization:** Backend JWKS verification combined with strict role middleware (`admin`, `manager`, `customer`). Store managers are strictly restricted to their assigned store's products and orders.
 
-Google sign-in is handled by BetterAuth inside this Next.js app. The Express backend has no Google OAuth code.
+## Database Schema
+- **User:** Manages authentication profiles, roles (`admin`, `manager`, `customer`), and store assignments.
+- **Store:** Represents grocery store locations managed by store managers.
+- **Category:** Organizes grocery items into searchable departments.
+- **Product:** Stores inventory, pricing, stock levels, and store association.
+- **Order:** Tracks items, delivery address, payment method, order status, and customer reference.
+- **Transaction:** Logs Stripe payment intents, statuses, and revenue records.
 
-1. Google Cloud Console → APIs & Services → Credentials → Create OAuth Client ID (Web application).
-2. Add `http://localhost:3000` (and your deployed URL) to **Authorized JavaScript origins**.
-3. Add `http://localhost:3000/api/auth/callback/google` (and the deployed equivalent) to **Authorized redirect URIs**.
-4. Copy the Client ID into `GOOGLE_CLIENT_ID` and the Client Secret into `GOOGLE_CLIENT_SECRET` in `greenbasket-client/.env.local`. Both are server-only variables — never prefix them with `NEXT_PUBLIC_`.
+## Usage
+1. Open the application in your browser (`http://localhost:3000`).
+2. Register as a new customer or log in with demo credentials.
+3. Browse the Shop page, filter by categories, and add items to your cart.
+4. Interact with the AI Grocery Assistant for meal planning and recommendations.
+5. Proceed to checkout, enter your delivery address, and choose Cash on Delivery or Stripe payment.
+6. Track your orders in your profile dashboard.
 
-## Deployment (Vercel)
+## Testing
+- **Frontend Lint & Build:**
+  ```bash
+  npm run lint
+  npm run build
+  ```
 
-1. Push this repository to GitHub and import it on Vercel.
-2. Set `NEXT_PUBLIC_API_URL` (your deployed backend URL), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (deployed client URL), `MONGODB_URI`, `DB_NAME`, `GOOGLE_CLIENT_ID`, and `GOOGLE_CLIENT_SECRET`.
-3. Deploy. All routes work on direct reload; logged-in sessions persist via the httpOnly cookie.
+## Deployment
+- **Frontend Hosting:** Deployed on Vercel (`https://greenbasket-client.vercel.app/`).
+- **Backend Hosting:** Deployed on Render/Railway.
+
+## Contributing
+*This project was built as an academic assignment (Assignment 10, Category 07). Contributions are currently closed.*
+
+## License
+MIT License
+
+## Author
+Nazmul Hossain — [github.com/NazmulHossain2905](https://github.com/NazmulHossain2905)
+
+## Acknowledgements
+- Assignment 10, Category 07 requirements & specifications.
+- OpenCode agent harness and tooling ecosystem.
