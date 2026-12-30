@@ -13,6 +13,7 @@ import { formatBDT } from '@/lib/utils';
 import { toast } from 'sonner';
 import { LoadingScreen, EmptyState } from '@/components/shared/UIComponents';
 import { PackageSearch, Minus, Plus, ShoppingCart, Store, Package, BadgePercent, ArrowLeft, FileQuestion } from 'lucide-react';
+import { ProductImage } from '@/components/shared/ProductCard';
 import Link from 'next/link';
 
 export default function ProductDetailsPage() {
@@ -100,9 +101,8 @@ function ProductDetails() {
       <div className="grid gap-10 lg:grid-cols-2">
         {/* Image */}
         <div className="relative overflow-hidden rounded-3xl border border-gray-100 bg-gray-50">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={product.image || 'https://placehold.co/800x600?text=GreenBasket'}
+          <ProductImage
+            src={product.image}
             alt={product.name}
             className="aspect-[4/3] w-full object-cover"
           />

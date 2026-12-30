@@ -2,6 +2,13 @@
 
 import { api } from '@/lib/utils';
 
+// Utility to upload an image to ImgBB via the backend
+export const uploadImage = (file: File) => {
+  const fd = new FormData();
+  fd.append('image', file);
+  return api('/api/upload', { method: 'POST', formData: fd });
+};
+
 // Authentication is handled by BetterAuth via @/lib/auth-client (/api/auth/*).
 
 // ---------- Profile / dashboards ----------
@@ -16,6 +23,8 @@ export const userAPI = {
   adminOverview: () => api('/api/users/admin/overview'),
   adminManagers: () => api('/api/users/admin/managers'),
   toggleManager: (id, status) => api(`/api/users/admin/managers/${id}/status`, { method: 'PATCH', body: { status } }),
+  approveManager: (id, body) => api(`/api/users/admin/managers/${id}/approve`, { method: 'PATCH', body }),
+  rejectManager: (id) => api(`/api/users/admin/managers/${id}/reject`, { method: 'PATCH' }),
   transactionsChart: () => api('/api/users/admin/transactions-chart'),
   managerOverview: () => api('/api/users/manager/overview'),
   customerOverview: () => api('/api/users/customer/overview'),

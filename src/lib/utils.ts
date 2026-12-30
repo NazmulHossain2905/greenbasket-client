@@ -4,9 +4,15 @@ import { getClientToken } from '@/lib/getClientToken';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
-// Public catalogue endpoints do not need a token lookup for guests.
+// Public catalogue reads do not need a token lookup for guests. Everything else
+// (manager writes under the same paths, and the protected /api/products/my/store
+// listing) must carry the Bearer token, so both method and the /my/ prefix are
+// part of the check.
 const PUBLIC_PREFIXES = ['/api/products', '/api/categories', '/api/stores'];
-const isPublic = (path) => PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}?`));
+const isPublicRead = (path, method) =>
+  method.toUpperCase() === 'GET' &&
+  !path.startsWith('/api/products/my') &&
+  PUBLIC_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`) || path.startsWith(`${p}?`));
 
 export interface ApiRequestOptions {
   method?: string;
@@ -32,7 +38,7 @@ export async function api(path: string, { method = 'GET', body, formData, signal
     payload = JSON.stringify(body);
   }
 
-  if (!isPublic(path)) {
+  if (!isPublicRead(path, method)) {
     const authorization = await getClientToken();
     if (authorization) headers.Authorization = authorization;
   }

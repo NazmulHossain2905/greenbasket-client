@@ -105,6 +105,9 @@ export const auth = betterAuth({
             data: {
               ...user,
               role,
+              // status/managerStatus/isActive must be explicit: BetterAuth writes
+              // through the Mongo adapter, so Mongoose schema defaults never run.
+              status: "active",
               managerStatus: isManager ? "pending" : "none",
               isActive: !isManager,
               assignedStore: null,
@@ -120,8 +123,8 @@ export const auth = betterAuth({
     window: 60,
     max: 60,
     customRules: {
-      "/sign-in/email": { window: 900, max: 20 },
-      "/sign-up/email": { window: 900, max: 10 },
+      "/sign-in/email": { window: 900, max: 30 },
+      "/sign-up/email": { window: 900, max: 20 },
       "/request-password-reset": { window: 900, max: 10 },
     },
   },

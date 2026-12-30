@@ -8,6 +8,14 @@ import { authClient } from '@/lib/auth-client';
 
 const AuthContext = createContext(null);
 
+// BetterAuth returns the profile picture under its internal `image` key, while
+// the Express API and every component read `photo`. Normalize once, here.
+const normalizeUser = (user) => {
+  if (!user) return null;
+  const photo = user.photo || user.image || '';
+  return { ...user, photo };
+};
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [store, setStore] = useState(null);
@@ -20,7 +28,7 @@ export function AuthProvider({ children }) {
     (async () => {
       try {
         const { data } = await authClient.getSession({ query: {}, fetchOptions: { credentials: 'include' } });
-        if (!cancelled) setUser(data?.user || null);
+        if (!cancelled) setUser(normalizeUser(data?.user));
       } catch {
         if (!cancelled) setUser(null);
       } finally {
@@ -35,8 +43,9 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (email, password) => {
     const { data, error } = await authClient.signIn.email({ email, password });
     if (error) throw new Error(error.message || 'Login failed');
-    setUser(data.user);
-    return data.user;
+    const user = normalizeUser(data.user);
+    setUser(user);
+    return user;
   }, []);
 
   // Google OAuth runs entirely inside BetterAuth on this Next.js app. The
@@ -76,7 +85,7 @@ export function AuthProvider({ children }) {
   const refreshUser = useCallback(async () => {
     try {
       const { data } = await authClient.getSession({ query: {} });
-      setUser(data?.user || null);
+      setUser(normalizeUser(data?.user));
     } catch {
       // ignore
     }

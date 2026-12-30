@@ -40,9 +40,19 @@ export default function AIChatWidget() {
       const res = await aiAPI.chat(text, history);
       setMessages((prev) => [...prev, { role: 'model', text: res.data.reply }]);
     } catch (err) {
+      const msg = err?.message || '';
+      const needsLogin = err?.status === 401 || /no token provided|not authorized/i.test(msg);
+      const offline = err instanceof TypeError && /fetch/i.test(msg);
       setMessages((prev) => [
         ...prev,
-        { role: 'model', text: `⚠️ ${err.message || 'The AI assistant is unavailable right now. Please try again later.'}` },
+        {
+          role: 'model',
+          text: needsLogin
+            ? 'Please log in to your GreenBasket account first — the AI assistant is available to registered customers. 🙏'
+            : offline
+              ? 'I cannot reach the GreenBasket server right now. Please make sure the backend is running and try again.'
+              : `⚠️ ${msg || 'The AI assistant is unavailable right now. Please try again later.'}`,
+        },
       ]);
     } finally {
       setSending(false);
@@ -54,7 +64,8 @@ export default function AIChatWidget() {
       {/* Floating button */}
       <button
         onClick={() => setOpen((v) => !v)}
-        aria-label="Open AI grocery assistant"
+        aria-label={open ? 'Close AI grocery assistant' : 'Open AI grocery assistant'}
+        aria-expanded={open}
         className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-brand text-white shadow-lg transition-transform hover:scale-105 active:scale-95"
       >
         {open ? <X className="h-6 w-6" /> : <Sparkles className="h-6 w-6" />}
@@ -74,8 +85,8 @@ export default function AIChatWidget() {
             </div>
           </div>
 
-          {/* Messages */}
-          <div ref={scrollRef} className="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-4">
+          {/* Messages (live region so screen readers announce replies) */}
+          <div ref={scrollRef} role="log" aria-live="polite" aria-label="Chat messages" className="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-4">
             {messages.map((m, i) => (
               <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <div

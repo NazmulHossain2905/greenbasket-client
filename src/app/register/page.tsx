@@ -1,6 +1,6 @@
 'use client';
 
-// Registration page: name, email, photo URL, password with validation,
+// Registration page: name, email, photo URL, password with live validation,
 // role selection (Store Manager / Normal User), Google social login.
 
 import { useState } from 'react';
@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
-import { UserPlus, Eye, EyeOff, Store, User, Image as ImageIcon } from 'lucide-react';
+import { UserPlus, Eye, EyeOff, Store, User } from 'lucide-react';
 import GoogleLoginButton from '@/components/shared/GoogleLoginButton';
 
 const passwordChecks = (pw) => ({
@@ -28,15 +28,14 @@ export default function RegisterPage() {
 
   const checks = passwordChecks(form.password);
 
-  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const setFormField = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const validate = () => {
     const errs: any = {};
     if (!form.name.trim()) errs.name = 'Name is required';
     if (!form.email.trim()) errs.email = 'Email is required';
     else if (!/^\S+@\S+\.\S+$/.test(form.email)) errs.email = 'Enter a valid email address';
-    if (!form.photo.trim()) errs.photo = 'Photo URL is required';
-    else if (!/^https?:\/\//.test(form.photo)) errs.photo = 'Photo URL must start with http:// or https://';
+    if (form.photo.trim() && !/^https?:\/\/.+/.test(form.photo.trim())) errs.photo = 'Photo URL must start with http:// or https://';
     if (!form.password) errs.password = 'Password is required';
     else {
       if (!checks.length) errs.password = 'Password must be at least 6 characters long';
@@ -55,12 +54,13 @@ export default function RegisterPage() {
     }
     setSubmitting(true);
     try {
-      await register(form);
+      // BetterAuth stores the photo URL with the new user (image -> photo field).
+      await register({ ...form, photo: form.photo.trim() });
       toast.success('Registration successful! Please log in.');
       router.push('/login');
-    } catch (err) {
+    } catch (err: any) {
       toast.error(err.message || 'Registration failed');
-      if (err.errors) setErrors(Object.fromEntries(err.errors.map((m) => ['password', m])));
+      if (err?.message?.toLowerCase().includes('password')) setErrors((e) => ({ ...e, password: err.message }));
     } finally {
       setSubmitting(false);
     }
@@ -78,23 +78,38 @@ export default function RegisterPage() {
           {/* Name */}
           <div>
             <label htmlFor="name" className="label-text">Name</label>
-            <input id="name" value={form.name} onChange={set('name')} placeholder="Your full name" className="input-field" />
+            <input id="name" value={form.name} onChange={setFormField('name')} placeholder="Your full name" className="input-field" />
             {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
           </div>
 
           {/* Email */}
           <div>
             <label htmlFor="email" className="label-text">Email</label>
-            <input id="email" type="email" value={form.email} onChange={set('email')} placeholder="you@example.com" className="input-field" />
+            <input id="email" type="email" value={form.email} onChange={setFormField('email')} placeholder="you@example.com" className="input-field" />
             {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
           </div>
 
-          {/* Photo URL */}
+          {/* Profile Photo URL */}
           <div>
             <label htmlFor="photo" className="label-text">Photo URL</label>
-            <div className="relative">
-              <ImageIcon className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
-              <input id="photo" value={form.photo} onChange={set('photo')} placeholder="https://example.com/your-photo.jpg" className="input-field pl-10" />
+            <input
+              id="photo"
+              type="url"
+              value={form.photo}
+              onChange={setFormField('photo')}
+              placeholder="https://example.com/photo.jpg (optional)"
+              className="input-field"
+            />
+            <div className="mt-2 flex items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={form.photo.trim() || `https://ui-avatars.com/api/?name=${encodeURIComponent(form.name || 'New User')}&background=16a34a&color=fff&size=96`}
+                alt="Profile preview"
+                className="h-12 w-12 rounded-xl border border-gray-100 object-cover"
+              />
+              <p className="text-xs leading-4 text-gray-400">
+                Paste any photo URL — or skip it and upload a picture from your Profile page later.
+              </p>
             </div>
             {errors.photo && <p className="mt-1 text-xs text-red-500">{errors.photo}</p>}
           </div>
@@ -107,7 +122,7 @@ export default function RegisterPage() {
                 id="password"
                 type={showPw ? 'text' : 'password'}
                 value={form.password}
-                onChange={set('password')}
+                onChange={setFormField('password')}
                 placeholder="••••••••"
                 className="input-field pr-11"
                 autoComplete="new-password"
@@ -139,18 +154,14 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setForm((f) => ({ ...f, role: 'customer' }))}
-                className={`flex items-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-semibold transition-colors ${
-                  form.role === 'customer' ? 'border-brand bg-brand-light text-brand' : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                }`}
+                className={`flex items-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-semibold transition-colors ${form.role === 'customer' ? 'border-brand bg-brand-light text-brand' : 'border-gray-200 text-gray-600 hover:border-gray-300'}`}
               >
                 <User className="h-5 w-5" /> Normal User
               </button>
               <button
                 type="button"
                 onClick={() => setForm((f) => ({ ...f, role: 'storeManager' }))}
-                className={`flex items-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-semibold transition-colors ${
-                  form.role === 'storeManager' ? 'border-brand bg-brand-light text-brand' : 'border-gray-200 text-gray-600 hover:border-gray-300'
-                }`}
+                className={`flex items-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-semibold transition-colors ${form.role === 'storeManager' ? 'border-brand bg-brand-light text-brand' : 'border-gray-200 text-gray-600 hover:border-gray-300'}`}
               >
                 <Store className="h-5 w-5" /> Store Manager
               </button>

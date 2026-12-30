@@ -30,9 +30,9 @@ function LoginForm() {
     if (!authLoading && user) {
       const dash =
         user.role === 'admin' ? '/dashboard/admin' : user.role === 'storeManager' ? '/dashboard/manager' : '/dashboard/customer';
-      router.replace(redirect || dash);
+      router.replace(safeRedirect || dash);
     }
-  }, [user, authLoading, redirect, router]);
+  }, [user, authLoading, safeRedirect, router]);
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -47,7 +47,7 @@ function LoginForm() {
       toast.success(`Welcome back, ${u.name}!`);
       const dash =
         u.role === 'admin' ? '/dashboard/admin' : u.role === 'storeManager' ? '/dashboard/manager' : '/dashboard/customer';
-      router.replace(redirect || dash); // redirect to intended route or role dashboard
+      router.replace(safeRedirect || dash); // redirect to intended route or role dashboard
     } catch (err) {
       setError(err.message || 'Login failed');
       toast.error(err.message || 'Login failed');

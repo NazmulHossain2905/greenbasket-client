@@ -4,11 +4,29 @@
 // Equal-sized cards with a uniform 4:3 image ratio (assignment UI rule).
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useCart } from '@/context/CartContext';
 import { formatBDT } from '@/lib/utils';
 import { PriceTag } from '@/components/shared/UIComponents';
 import { toast } from 'sonner';
 import { Plus, Eye, BadgePercent } from 'lucide-react';
+
+// Product images come from manager-supplied URLs; fall back to a branded
+// placeholder when a URL is missing or the host fails to serve it.
+export function ProductImage({ src, alt, className = '' }) {
+  const [failed, setFailed] = useState(false);
+  const url = !failed && src ? src : 'https://placehold.co/600x450?text=GreenBasket';
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt={alt}
+      loading="lazy"
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}
 
 export default function ProductCard({ product, showStore = true }) {
   const { addItem } = useCart();
@@ -32,11 +50,9 @@ export default function ProductCard({ product, showStore = true }) {
       {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden bg-gray-100">
         <Link href={`/products/${product._id}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={product.image || 'https://placehold.co/600x450?text=GreenBasket'}
+          <ProductImage
+            src={product.image}
             alt={product.name}
-            loading="lazy"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         </Link>

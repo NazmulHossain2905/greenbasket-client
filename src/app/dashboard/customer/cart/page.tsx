@@ -10,6 +10,7 @@ import { formatBDT } from '@/lib/utils';
 import { toast } from 'sonner';
 import Link from 'next/link';
 import { Minus, Plus, Trash2, ArrowRight, ShoppingBasket } from 'lucide-react';
+import { ProductImage } from '@/components/shared/ProductCard';
 
 export default function CartPage() {
   const { user, loading: authLoading } = useAuth();
@@ -27,9 +28,8 @@ export default function CartPage() {
           <div className="space-y-4 lg:col-span-2">
             {items.map((item) => (
               <div key={item.productId} className="card flex flex-col gap-4 p-4 sm:flex-row sm:items-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={item.image || 'https://placehold.co/200x200?text=GB'}
+                <ProductImage
+                  src={item.image}
                   alt={item.name}
                   className="h-24 w-24 shrink-0 rounded-xl object-cover"
                 />

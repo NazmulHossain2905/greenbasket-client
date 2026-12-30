@@ -5,7 +5,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ShoppingBasket, Timer, Truck } from 'lucide-react';
 
 const SLIDES = [
@@ -37,12 +37,15 @@ const SLIDES = [
 
 export default function HeroSection() {
   const [index, setIndex] = useState(0);
+  const reduceMotion = useReducedMotion();
 
-  // auto-advance every 6s, pause-safe via interval reset on manual change
+  // Auto-advance every 6s, pause-safe via interval reset on manual change.
+  // Respect prefers-reduced-motion: no auto-advance, slides switch on click only.
   useEffect(() => {
+    if (reduceMotion) return; // reduced motion: keep the first slide static
     const t = setInterval(() => setIndex((i) => (i + 1) % SLIDES.length), 6000);
     return () => clearInterval(t);
-  }, [index]);
+  }, [index, reduceMotion]);
 
   const slide = SLIDES[index];
 

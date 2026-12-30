@@ -7,6 +7,7 @@ import DashboardLayout from '@/components/dashboard/DashboardLayout';
 import { orderAPI } from '@/services/api';
 import { formatBDT, formatDate, ORDER_STATUS_LABEL, ORDER_STATUS_STYLE } from '@/lib/utils';
 import { NoOrdersState, LoadingScreen } from '@/components/shared/UIComponents';
+import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { toast } from 'sonner';
 import { ClipboardList, XCircle, ChevronDown, ChevronUp } from 'lucide-react';
 
@@ -15,6 +16,7 @@ export default function MyOrdersPage() {
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(null);
   const [cancelling, setCancelling] = useState(null);
+  const [confirmOrderId, setConfirmOrderId] = useState<string | null>(null);
 
   const load = useCallback(() => {
     orderAPI
@@ -31,17 +33,21 @@ export default function MyOrdersPage() {
     load();
   }, [load]);
 
-  const cancelOrder = async (id) => {
-    if (!confirm('Cancel this order?')) return;
-    setCancelling(id);
+  const openConfirm = (id: string) => setConfirmOrderId(id);
+  const closeConfirm = () => setConfirmOrderId(null);
+
+  const doCancel = async () => {
+    if (!confirmOrderId) return;
     try {
-      await orderAPI.cancel(id);
+      setCancelling(confirmOrderId);
+      await orderAPI.cancel(confirmOrderId);
+      load();
       toast.success('Order cancelled successfully');
-      load(); // refresh list
-    } catch (err) {
-      toast.error(err.message || 'Could not cancel the order');
+    } catch {
+      toast.error('Could not cancel the order');
     } finally {
       setCancelling(null);
+      setConfirmOrderId(null);
     }
   };
 
@@ -137,7 +143,7 @@ export default function MyOrdersPage() {
               {canCancel(o) && (
                 <div className="flex justify-end border-t border-gray-50 p-4">
                   <button
-                    onClick={() => cancelOrder(o._id)}
+                    onClick={() => openConfirm(o._id)}
                     disabled={cancelling === o._id}
                     className="btn-danger !px-4 !py-2 !text-xs"
                   >
@@ -152,6 +158,19 @@ export default function MyOrdersPage() {
               )}
             </div>
           ))}
+          {/* Confirmation modal */}
+          {confirmOrderId && (
+            <ConfirmDialog
+              title="Cancel this order?"
+              message="This will cancel your order and restore the reserved stock. This action cannot be undone."
+              confirmLabel="Yes, cancel order"
+              cancelLabel="Keep order"
+              danger
+              busy={cancelling === confirmOrderId}
+              onConfirm={doCancel}
+              onClose={closeConfirm}
+            />
+          )}
         </div>
       )}
     </DashboardLayout>

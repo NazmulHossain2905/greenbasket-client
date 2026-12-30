@@ -19,11 +19,14 @@ export default function ShopPage() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // filter state (synced with URL query params for shareable links)
-  const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [category, setCategory] = useState(searchParams.get('category') || 'all');
-  const [availability, setAvailability] = useState(searchParams.get('availability') || 'all');
-  const [sort, setSort] = useState('newest');
+  // The URL is the single source of truth for every filter, so shareable links,
+  // back/forward navigation and reloads all reproduce the same result set.
+  // Only the search input keeps a local draft while typing.
+  const [searchInput, setSearchInput] = useState(searchParams.get('search') || '');
+  const search = searchParams.get('search') || '';
+  const category = searchParams.get('category') || 'all';
+  const availability = searchParams.get('availability') || 'all';
+  const sort = searchParams.get('sort') || 'newest';
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10));
 
   const fetchProducts = useCallback(() => {
@@ -49,7 +52,7 @@ export default function ShopPage() {
   const updateQuery = (changes) => {
     const params = new URLSearchParams(searchParams.toString());
     Object.entries(changes).forEach(([k, v]) => {
-      if (!v || v === 'all' || v === 'newest' || (k === 'page' && v === 1)) params.delete(k);
+      if (!v || v === 'all' || v === 'newest' || (k === 'page' && (v === 1 || v === null))) params.delete(k);
       else params.set(k, String(v));
     });
     router.push(`/shop?${params.toString()}`);
@@ -57,15 +60,15 @@ export default function ShopPage() {
 
   const onSearchSubmit = (e) => {
     e.preventDefault();
-    updateQuery({ search, page: 1 });
+    updateQuery({ search: searchInput, page: 1 });
   };
 
   const resetFilters = () => {
-    setSearch('');
+    setSearchInput('');
     updateQuery({ search: '', category: 'all', availability: 'all', page: 1 });
   };
 
-  const hasFilters = search || (searchParams.get('category')) || (searchParams.get('availability'));
+  const hasFilters = search || category !== 'all' || availability !== 'all';
 
   const goToPage = (p) => {
     if (p < 1 || p > pagination.totalPages) return;
@@ -87,8 +90,8 @@ export default function ShopPage() {
         <form onSubmit={onSearchSubmit} className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
           <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            value={searchInput}
+            onChange={(e) => setSearchInput(e.target.value)}
             placeholder="Search products by name..."
             className="input-field pl-10"
           />
@@ -123,7 +126,7 @@ export default function ShopPage() {
 
           <select
             value={sort}
-            onChange={(e) => { setSort(e.target.value); updateQuery({ page: 1 }); }}
+            onChange={(e) => updateQuery({ sort: e.target.value, page: 1 })}
             className="input-field w-40"
             aria-label="Sort products"
           >

@@ -100,10 +100,21 @@ export function EmptyState({ icon: Icon = Package, title, message, actionLabel, 
   );
 }
 
-// Specific empty states required by the assignment
-export const NoProductsState = () => (
-  <EmptyState icon={Package} title="No products found" message="No grocery products are available right now. Please check back soon." actionHref="/shop" actionLabel="Browse Shop" />
-);
+// Specific empty states required by the assignment.
+// NoProductsState doubles as the home-page load-failure state: pass `retry`
+// (plus an optional errorMessage) to offer an in-page Try Again.
+export const NoProductsState = ({ retry, errorMessage }: { retry?: () => void; errorMessage?: string } = {}) =>
+  retry ? (
+    <EmptyState
+      icon={Package}
+      title="Could not load products"
+      message={errorMessage || 'We could not load the GreenBasket catalogue right now. Please check your connection and try again.'}
+      onAction={retry}
+      actionLabel="Try Again"
+    />
+  ) : (
+    <EmptyState icon={Package} title="No products found" message="No grocery products are available right now. Please check back soon." actionHref="/shop" actionLabel="Browse Shop" />
+  );
 export const NoSearchResultsState = ({ onReset }) => (
   <EmptyState icon={SearchX} title="No search results" message="We could not find any products matching your search or filters. Try different keywords or reset the filters." onAction={onReset} actionLabel="Reset Filters" />
 );

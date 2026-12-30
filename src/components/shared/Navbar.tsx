@@ -28,8 +28,19 @@ export default function Navbar() {
     const onClick = (e) => {
       if (profileRef.current && !profileRef.current.contains(e.target)) setProfileOpen(false);
     };
+    const onKey = (e) => {
+      // Escape closes the open menu / dropdown for keyboard users
+      if (e.key === 'Escape') {
+        setProfileOpen(false);
+        setMenuOpen(false);
+      }
+    };
     document.addEventListener('mousedown', onClick);
-    return () => document.removeEventListener('mousedown', onClick);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('keydown', onKey);
+    };
   }, []);
 
   const handleLogout = async () => {
@@ -73,24 +84,29 @@ export default function Navbar() {
 
         {/* Right side */}
         <div className="flex items-center gap-2">
-          {/* Cart (always visible) */}
-          <Link
-            href="/dashboard/customer/cart"
-            aria-label="Shopping cart"
-            className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-700 transition-colors hover:border-brand hover:text-brand"
-          >
-            <ShoppingCart className="h-5 w-5" />
-            {totalQty > 0 && (
-              <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">
-                {totalQty > 99 ? '99+' : totalQty}
-              </span>
-            )}
-          </Link>
+          {/* Cart: shoppers only (guests and customers). Managers/admins don't place orders. */}
+          {(!user || user.role === 'customer') && (
+            <Link
+              href="/dashboard/customer/cart"
+              aria-label="Shopping cart"
+              className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-700 transition-colors hover:border-brand hover:text-brand"
+            >
+              <ShoppingCart className="h-5 w-5" />
+              {totalQty > 0 && (
+                <span className="absolute -right-1.5 -top-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">
+                  {totalQty > 99 ? '99+' : totalQty}
+                </span>
+              )}
+            </Link>
+          )}
 
           {user ? (
             <div className="relative" ref={profileRef}>
               <button
                 onClick={() => setProfileOpen((v) => !v)}
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+                aria-label="Account menu"
                 className="flex items-center gap-2 rounded-xl border border-gray-200 py-1.5 pl-1.5 pr-3 transition-colors hover:border-brand"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -106,7 +122,7 @@ export default function Navbar() {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-12 w-56 overflow-hidden rounded-2xl border border-gray-100 bg-white p-2 shadow-lg">
+                <div role="menu" className="absolute right-0 top-12 w-56 overflow-hidden rounded-2xl border border-gray-100 bg-white p-2 shadow-lg">
                   <div className="border-b border-gray-100 px-3 py-2">
                     <p className="truncate text-sm font-semibold text-gray-900">{user.name}</p>
                     <p className="truncate text-xs text-gray-500">{user.email}</p>
@@ -152,6 +168,7 @@ export default function Navbar() {
           <button
             onClick={() => setMenuOpen((v) => !v)}
             aria-label="Toggle menu"
+            aria-expanded={menuOpen}
             className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-700 md:hidden"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

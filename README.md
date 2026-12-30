@@ -14,10 +14,10 @@ GreenBasket is an online grocery ordering and delivery platform. This repository
 - Responsive home page with 3 hero sliders, featured products, special offers, why-choose, how-it-works and category sections (Framer Motion animations)
 - Shop page with product search, category filter, availability filter, sorting and pagination
 - Protected product details page with redirect-back-after-login
-- BetterAuth authentication (email/password + Google Sign-In via ID token), forgot/reset password, role and pending-manager hooks
+- BetterAuth authentication (email/password + Google OAuth redirect flow), forgot/reset password, role and pending-manager hooks
 - Customer dashboard: overview with charts, cart, checkout (COD + Stripe Checkout), orders with cancel, profile; read-only `/payment/success`, `/payment/fail`, `/payment/cancel` result pages
 - Store Manager dashboard: overview with charts, product management (add/edit/delete with image upload), order status management, profile
-- Admin dashboard: platform statistics with charts, manage store managers (activate/deactivate), manage transactions with status filter, profile
+- Admin dashboard: platform statistics with charts, manage store managers (approve with store assignment / reject / activate / deactivate), manage transactions with status filter, profile
 - AI Grocery Shopping Assistant (Google Gemini, via backend endpoint)
 - Loading screens, skeleton loaders, custom 404 and error pages, empty states, toast notifications
 
@@ -35,6 +35,7 @@ GreenBasket is an online grocery ordering and delivery platform. This repository
 | next | Next.js framework (App Router) |
 | react / react-dom | UI library |
 | better-auth, @better-auth/mongo-adapter, mongodb | Client-hosted BetterAuth sessions and MongoDB adapter |
+| tailwindcss, @tailwindcss/turbopack | Utility-first CSS with the Turbopack CSS pipeline |
 | typescript, @types/react, @types/node | Type checking for auth modules |
 | framer-motion | Hero slider + section entrance + hover animations |
 | lucide-react | Icon set |

@@ -63,6 +63,44 @@ export default function DashboardLayout({ role, title, children }) {
     return <LoadingScreen label="Loading dashboard..." />;
   }
 
+  // Manager account states that block dashboard usage (server enforces the same rules).
+  const managerStatus = user.role === 'storeManager' ? (user.managerStatus || 'none') : 'none';
+  if (managerStatus === 'pending' || managerStatus === 'rejected' || user.isActive === false) {
+    const rejected = managerStatus === 'rejected';
+    return (
+      <div className="mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center justify-center gap-5 px-4 text-center">
+        <span className="flex h-20 w-20 items-center justify-center rounded-3xl bg-amber-50 text-amber-500">
+          {rejected ? <UserRound className="h-10 w-10" /> : <Store className="h-10 w-10" />}
+        </span>
+        <h1 className="text-2xl font-extrabold text-gray-900">
+          {rejected
+            ? 'Application rejected'
+            : managerStatus === 'pending'
+              ? 'Waiting for admin approval'
+              : 'Account deactivated'}
+        </h1>
+        <p className="max-w-md text-sm leading-6 text-gray-500">
+          {rejected
+            ? 'Your store manager application was rejected by the administrator. Please contact support if you think this is a mistake.'
+            : managerStatus === 'pending'
+              ? 'Your store manager account is pending. An administrator needs to approve it and assign your store before you can manage products and orders.'
+              : 'Your account has been deactivated by the administrator. Please contact support for assistance.'}
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link href="/" className="btn-outline">
+            <Leaf className="h-4 w-4" /> Back to Home
+          </Link>
+          <button
+            onClick={async () => { await logout(); router.push('/'); }}
+            className="btn-primary"
+          >
+            <LogOut className="h-4 w-4" /> Logout
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const links = NAV[role] || [];
 
   return (
@@ -110,7 +148,7 @@ export default function DashboardLayout({ role, title, children }) {
                   active ? 'bg-brand text-white shadow-sm' : 'text-gray-600 hover:bg-brand-light hover:text-brand'
                 }`}
               >
-                <l.icon className="h-4.5 w-4.5 h-5 w-5 shrink-0" />
+                <l.icon className="h-5 w-5 shrink-0" />
                 {l.label}
               </Link>
             );

@@ -10,7 +10,7 @@ import HeroSection from '@/components/home/HeroSection';
 import { WhyChooseSection, HowItWorksSection, CategorySection } from '@/components/home/InfoSections';
 import ProductCard from '@/components/shared/ProductCard';
 import { FadeInWhenVisible, StaggerContainer, StaggerItem } from '@/components/shared/MotionHelpers';
-import { ProductGridSkeleton, NoProductsState, NoSearchResultsState } from '@/components/shared/UIComponents';
+import { ProductGridSkeleton, NoProductsState } from '@/components/shared/UIComponents';
 import { ArrowRight, BadgePercent, Sparkles } from 'lucide-react';
 
 export default function HomePage() {
@@ -19,20 +19,25 @@ export default function HomePage() {
   const [categories, setCategories] = useState([]);
   const [error, setError] = useState(null);
 
+  const loadHome = async () => {
+    try {
+      const [f, o, c] = await Promise.all([
+        catalogAPI.featured(),
+        catalogAPI.offers(),
+        catalogAPI.categories(),
+      ]);
+      setFeatured(f.data);
+      setOffers(o.data);
+      setCategories(c.data);
+      setError(null); // success clears any previous failure
+    } catch (err) {
+      setError(err?.message || 'Could not load products from GreenBasket right now.');
+    }
+  };
+
   useEffect(() => {
     (async () => {
-      try {
-        const [f, o, c] = await Promise.all([
-          catalogAPI.featured(),
-          catalogAPI.offers(),
-          catalogAPI.categories(),
-        ]);
-        setFeatured(f.data);
-        setOffers(o.data);
-        setCategories(c.data);
-      } catch (err) {
-        setError(err.message || 'Failed to load products');
-      }
+      await loadHome();
     })();
   }, []);
 
@@ -55,7 +60,7 @@ export default function HomePage() {
 
         <div className="mt-8">
           {featured === null && !error && <ProductGridSkeleton count={8} />}
-          {error && <NoSearchResultsState onReset={() => window.location.reload()} />}
+          {error && <NoProductsState retry={loadHome} errorMessage={error} />}
           {featured !== null &&
             (featured.length === 0 ? (
               <NoProductsState />
