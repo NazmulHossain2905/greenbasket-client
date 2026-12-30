@@ -4,8 +4,8 @@
 GreenBasket Client is a production-ready, modern, responsive Next.js application built with the App Router, TypeScript, Tailwind CSS, and Framer Motion. It delivers an immersive, feature-rich grocery shopping experience with real-time inventory browsing, advanced filtering, secure cart management, Stripe and Cash on Delivery checkout, order tracking, a Gemini-powered AI grocery assistant, and dedicated role-based dashboards for store managers and platform administrators.
 
 ## Live Demo
-- **Frontend App:** [https://greenbasket-client.vercel.app/](https://greenbasket-client.vercel.app/)
-- **Backend API:** [https://greenbasket-server-api.onrender.com/](https://greenbasket-server-api.onrender.com/)
+- **Frontend App:** [https://greenbasket-online.vercel.app/](https://greenbasket-online.vercel.app/)
+- **Backend API:** [https://greenbasket-apis.vercel.app/](https://greenbasket-apis.vercel.app/)
 
 ## Screenshots
 - **Homepage:** Grocery hero slides, featured products, special offers, and category grid.
@@ -107,7 +107,7 @@ npm run dev
 ## API Documentation
 
 ### API Base URL
-`https://greenbasket-server-api.onrender.com/api` (or `http://localhost:5000/api` locally)
+`https://greenbasket-apis.vercel.app/api` (or `http://localhost:5000/api` locally)
 
 ### API Endpoints
 - **Authentication:** Managed via BetterAuth (`/api/auth/*`) & backend token verification.
@@ -161,8 +161,8 @@ npm run dev
   ```
 
 ## Deployment
-- **Frontend Hosting:** Deployed on Vercel (`https://greenbasket-client.vercel.app/`).
-- **Backend Hosting:** Deployed on Render/Railway.
+- **Frontend Hosting:** Deployed on Vercel (`https://greenbasket-online.vercel.app/`).
+- **Backend Hosting:** Deployed on Vercel (`https://greenbasket-apis.vercel.app/`).
 
 ## Contributing
 *This project was built as an academic assignment (Assignment 10, Category 07). Contributions are currently closed.*
