@@ -62,23 +62,31 @@ export default function PaymentResultView({ kind }: { kind: ResultKind }) {
     };
   }, [sessionId, clearCart]);
 
-  const effectiveStatus = status?.status || (kind === 'success' ? 'pending' : kind === 'cancel' ? 'cancelled' : 'failed');
+  const effectiveStatus = status?.status 
+  ? status?.status 
+  : loading 
+    ? 'pending' 
+    : kind === 'success' 
+      ? 'paid' 
+      : kind === 'cancel' 
+        ? 'cancelled' 
+        : 'failed';
   const isPaid = effectiveStatus === 'paid';
   const isCancelled = effectiveStatus === 'cancelled';
-  const isProcessing = effectiveStatus === 'processing' || (kind === 'success' && !sessionId);
+  const isProcessing = effectiveStatus === 'processing' || (kind === 'success' && loading && !sessionId);
 
-  const heading = isPaid
-    ? 'Payment Successful!'
-    : isProcessing
-      ? 'Confirming Your Payment'
+  const heading = loading
+    ? 'Verifying Payment...'
+    : isPaid
+      ? 'Payment Successful!'
       : isCancelled
         ? 'Payment Cancelled'
         : 'Payment Failed';
 
-  const description = isPaid
-    ? 'Your payment has been verified by Stripe and your orders are confirmed. The store is preparing your groceries.'
-    : isProcessing
-      ? 'Your payment is being verified by our server. This page will update once Stripe confirms the transaction.'
+  const description = loading
+    ? 'Your payment is being verified by our server. This page will update once Stripe confirms the transaction.'
+    : isPaid
+      ? 'Your payment has been verified by Stripe and your orders are confirmed. The store is preparing your groceries.'
       : isCancelled
         ? 'You cancelled the checkout. No charge was made, and your orders remain unpaid. You can retry online payment or choose Cash on Delivery.'
         : 'The payment could not be completed. Your orders remain unpaid and no money was collected.';
